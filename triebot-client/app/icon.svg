@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Triebot</title>
+  <rect width="64" height="64" rx="14" fill="#181A20"/>
+  <!-- your tile: T -->
+  <rect x="6" y="17" width="24" height="30" rx="5" fill="#000" fill-opacity=".45"/>
+  <rect x="6" y="14" width="24" height="30" rx="5" fill="#0f2a33" stroke="#00D1FF" stroke-opacity=".5" stroke-width="1.5"/>
+  <rect x="11" y="21" width="14" height="3.8" rx="1" fill="#00D1FF"/>
+  <rect x="16.1" y="21" width="3.8" height="16" rx="1" fill="#00D1FF"/>
+  <!-- Triebot's tile: B -->
+  <rect x="34" y="17" width="24" height="30" rx="5" fill="#000" fill-opacity=".45"/>
+  <rect x="34" y="14" width="24" height="30" rx="5" fill="#221d3f" stroke="#7C61FF" stroke-opacity=".55" stroke-width="1.5"/>
+  <path d="M40.9 22.9h5.4a3.15 3.15 0 0 1 0 6.3h-5.4zM40.9 29.2h6.2a3.4 3.4 0 0 1 0 6.8h-6.2z" fill="none" stroke="#7C61FF" stroke-width="3.8" stroke-linejoin="round"/>
+</svg>

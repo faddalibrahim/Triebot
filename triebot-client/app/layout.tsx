@@ -19,28 +19,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://triebot.faddal.dev"),
   title: { default: "Triebot", template: "%s · Triebot" },
-  description: "The word bot that almost never loses",
+  description: "The word game Ghost, against a bot that almost never loses.",
   openGraph: {
-    title: "Triebot",
-    description: "The word bot that almost never loses",
+    title: "Triebot: Don’t finish the word",
+    description: "The word game Ghost, against a bot that almost never loses.",
     url: "https://triebot.faddal.dev",
     siteName: "Triebot",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Triebot - A ghost game bot",
-      },
-    ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Triebot - The Word Robot",
+    title: "Triebot: Don’t finish the word",
     description: "The word game Ghost, against a bot that almost never loses.",
-    images: ["/og-image.png"],
   },
 };
 
