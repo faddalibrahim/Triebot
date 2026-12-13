@@ -39,8 +39,9 @@ describe('AI Decision Engine', () => {
 
     it('should automatically reset internal state when theme changes', () => {
         playString(bot, 'un')
-        // Using "any" to bypass private access in test just to ensure it advanced
-        expect((bot as any).currentNode).not.toBe((bot as any).root)
+        // Reading private fields through a cast, just to ensure it advanced
+        const internals = bot as unknown as { currentNode: unknown; root: unknown }
+        expect(internals.currentNode).not.toBe(internals.root)
         bot.setTheme(THEME_COUNTRIES)
         playString(bot, 'un') // United...
         expect(bot.getNextMove()).toBeDefined()

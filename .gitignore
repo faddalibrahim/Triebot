@@ -1,2 +1,5 @@
 TECH_TRACKER.md
 /scripts
+# macOS and Claude Code worktrees
+.DS_Store
+.claude/worktrees/

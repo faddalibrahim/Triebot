@@ -1,3 +1,8 @@
+# Build scripts these packages ship are not needed here (prebuilt binaries work), so they stay off.
+allowBuilds:
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver

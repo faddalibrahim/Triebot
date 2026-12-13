@@ -16,8 +16,7 @@ import {
   DIFFICULTY_EASY,
   DIFFICULTY_MEDIUM,
   DIFFICULTY_HARD,
-  THEME_DEFAULT,
-  THEME_COUNTRIES
+  THEME_DEFAULT
 } from '@/lib/constants';
 
 interface MatchConfig {
@@ -76,7 +75,7 @@ export const useGameStore = create<GameState>()(
         mode: MODE_TRIEBOT,
         rounds: 5,
         timeLimit: 30,
-        theme: THEME_COUNTRIES,
+        theme: THEME_DEFAULT,
         playerName: 'Player 1',
         avatar: 'bot-1',
         difficulty: DIFFICULTY_MEDIUM,

@@ -43,7 +43,7 @@ class Trie {
         let curr = this.root
         const lowerWord = word.toLowerCase()
         
-        for(let char of lowerWord){
+        for(const char of lowerWord){
             if(!curr.children.has(char)) {
                 curr.children.set(char, new TrieNode())
                 this.nodeCount++
@@ -98,7 +98,7 @@ class Trie {
         let curr = this.root
         const lowerWord = word.toLowerCase()
         
-        for(let char of lowerWord){
+        for(const char of lowerWord){
             if(!curr.children.has(char))
                 return false
             curr = curr.children.get(char)!
@@ -112,7 +112,7 @@ class Trie {
         let curr = this.root
         const lowerPrefix = prefix.toLowerCase()
         
-        for(let char of lowerPrefix){
+        for(const char of lowerPrefix){
             if(!curr.children.has(char))
                 return false
             curr = curr.children.get(char)!
@@ -129,7 +129,7 @@ class Trie {
         let curr = this.root
         const lowerPrefix = prefix.toLowerCase()
         
-        for(let char of lowerPrefix){
+        for(const char of lowerPrefix){
             if(!curr.children.has(char)) return null
             curr = curr.children.get(char)!
         }
