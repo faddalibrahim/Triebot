@@ -82,8 +82,9 @@ export default function LobbyPage() {
         </Link>
       </header>
 
+      <main id="main">
       <form onSubmit={handleStart} className="relative">
-        <main className="w-full max-w-3xl mx-auto px-5 sm:px-8 pt-6 pb-40 sm:pb-32">
+        <div className="w-full max-w-3xl mx-auto px-5 sm:px-8 pt-6 pb-40 sm:pb-32">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">Set up your match</h1>
           <p className="mt-3 text-zinc-400 text-base sm:text-lg">The defaults make a fair first game. Change anything you like.</p>
 
@@ -94,6 +95,8 @@ export default function LobbyPage() {
               <p className="mt-1 text-sm text-zinc-400">Shown on the scoreboard during the match.</p>
               <input
                 id="player-name"
+                type="text"
+                spellCheck={false}
                 maxLength={20}
                 autoComplete="nickname"
                 placeholder="Player 1"
@@ -188,7 +191,7 @@ export default function LobbyPage() {
               />
             </section>
           </div>
-        </main>
+        </div>
 
         {/* Sticky start bar: the summary and the one action that matters */}
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-neo-bg/85 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
@@ -203,6 +206,7 @@ export default function LobbyPage() {
           </div>
         </div>
       </form>
+      </main>
     </div>
   )
 }

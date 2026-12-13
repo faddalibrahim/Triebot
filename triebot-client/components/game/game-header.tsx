@@ -36,7 +36,7 @@ function PlayerSide({ side, name, wins, active }: { side: Side; name: string; wi
         <p className={cn('hidden sm:block text-[11px] font-bold uppercase tracking-[0.16em] truncate', isBot ? 'text-neo-purple' : 'text-neo-cyan')}>
           {name}
         </p>
-        <p className="text-2xl font-black text-white tabular-nums leading-none sm:mt-1" aria-label={`${name}: ${wins} rounds won`}>
+        <p className="text-2xl font-black text-white tabular-nums leading-none sm:mt-1" aria-label={`${name}: ${wins} ${wins === 1 ? 'round' : 'rounds'} won`}>
           {wins}
         </p>
       </div>

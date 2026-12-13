@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { isMatchDecided } from '@/lib/match-summary';
 import { Move } from '@/components/game/word-fragment';
 import { 
   PLAYING, 
@@ -126,8 +127,8 @@ export const useGameStore = create<GameState>()(
       }),
 
       nextRound: () => {
-        const { round, totalRounds, matchConfig, roundResult } = get();
-        if (round < totalRounds) {
+        const { round, totalRounds, matchConfig, roundResult, roundWinners } = get();
+        if (!isMatchDecided(roundWinners, totalRounds)) {
           set({
             round: round + 1,
             moves: [],
@@ -151,8 +152,7 @@ export const useGameStore = create<GameState>()(
         // Auto confetti on match victory
         const playerWins = newWinners.filter(w => w === OWNER_PLAYER).length;
         const botWins = newWinners.filter(w => w === OWNER_BOT).length;
-        const isLastRound = state.round === state.totalRounds;
-        const autoConfetti = isLastRound && playerWins > botWins;
+        const autoConfetti = isMatchDecided(newWinners, state.totalRounds) && playerWins > botWins;
 
         return { 
           roundWinners: newWinners,

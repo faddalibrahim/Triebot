@@ -15,6 +15,7 @@ import {
   THEME_CAPITALS,
   THEME_ANIMALS,
 } from '@/lib/constants';
+import { isMatchDecided, winsNeeded } from '@/lib/match-summary';
 import { LetterTile } from '@/components/brand/letter-tile';
 
 type Owner = typeof OWNER_PLAYER | typeof OWNER_BOT;
@@ -75,13 +76,12 @@ export function RoundResultDialog({ onNext, onExit }: RoundResultDialogProps) {
   const roundWinners = useGameStore((s) => s.roundWinners);
   const theme = useGameStore((s) => s.matchConfig.theme);
 
-  const matchOver = round === totalRounds;
+  const matchOver = isMatchDecided(roundWinners, totalRounds);
   const playerWins = roundWinners.filter((w) => w === OWNER_PLAYER).length;
   const botWins = roundWinners.filter((w) => w === OWNER_BOT).length;
   const won = roundResult?.winner === OWNER_PLAYER;
 
   const { title, good } = headline(matchOver, won, playerWins, botWins);
-  const remaining = totalRounds - round;
 
   return (
     // Closing only through the buttons: the round must be acknowledged.
@@ -118,9 +118,7 @@ export function RoundResultDialog({ onNext, onExit }: RoundResultDialogProps) {
                 {!matchOver && (
                   <>
                     <span className="text-zinc-600">·</span>
-                    <span className="text-zinc-400 font-medium">
-                      {remaining} {remaining === 1 ? 'round' : 'rounds'} left
-                    </span>
+                    <span className="text-zinc-400 font-medium">First to {winsNeeded(totalRounds)}</span>
                   </>
                 )}
               </p>

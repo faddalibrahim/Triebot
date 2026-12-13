@@ -12,6 +12,7 @@ import { useSoundEffects } from '@/hooks/use-sound-effects';
 import { usePhysicalKeyboard } from '@/hooks/use-physical-keyboard';
 import { useStoreHydrated } from '@/hooks/use-store-hydrated';
 import { challengeAvailability, canForfeit } from '@/lib/play-input';
+import { isMatchDecided } from '@/lib/match-summary';
 import { ConfettiOverlay } from '@/components/game/confetti-overlay';
 import { useGameStore } from '@/store/use-game-store';
 import { buildGameTrie, GameTheme } from '@/lib/trie';
@@ -37,7 +38,7 @@ export default function PlayPage() {
     resetGame,
     nextRound,
     timeLeft,
-    round,
+    roundWinners,
     totalRounds,
     recordRoundResult,
     clearRoundResult,
@@ -226,7 +227,9 @@ export default function PlayPage() {
       
       <GameHeader />
 
-      <main className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center px-4 sm:px-6 py-3 w-full max-w-3xl mx-auto relative z-10">
+      <h1 className="sr-only">Match against Triebot</h1>
+
+      <main id="main" className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center px-4 sm:px-6 py-3 w-full max-w-3xl mx-auto relative z-10">
         {/* Auto margins centre the word but, unlike justify-center, never push overflow off the top. */}
         <div className="my-auto w-full flex flex-col items-center">
           <TurnIndicator />
@@ -247,7 +250,7 @@ export default function PlayPage() {
       </footer>
 
       <RoundResultDialog
-        onNext={() => (round === totalRounds ? startGame() : nextRound())}
+        onNext={() => (isMatchDecided(roundWinners, totalRounds) ? startGame() : nextRound())}
         onExit={() => {
           resetGame();
           router.push('/lobby');

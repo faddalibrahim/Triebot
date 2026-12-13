@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/landing/hero";
 import { Moves } from "@/components/landing/moves";
 import { Wordmark } from "@/components/brand/wordmark";
+import { SiteHeader } from "@/components/brand/site-header";
 import { linkPrimary } from "@/components/landing/link-styles";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -14,21 +18,9 @@ export default function Home() {
         className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(60%_50%_at_70%_30%,rgba(124,97,255,0.14),transparent_70%),radial-gradient(40%_40%_at_20%_20%,rgba(0,209,255,0.08),transparent_70%)]"
       />
 
-      <header className="relative w-full max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
-        <Link href="/" aria-label="Triebot home">
-          <Wordmark />
-        </Link>
-        <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2 text-sm font-semibold">
-          <Link href="/rules" className="h-10 px-3 inline-flex items-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
-            Rules
-          </Link>
-          <Link href="/lobby" className="h-10 px-4 inline-flex items-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors">
-            Play
-          </Link>
-        </nav>
-      </header>
+      <SiteHeader />
 
-      <main className="relative">
+      <main id="main" className="relative">
         <Hero />
         <Moves />
 

@@ -15,7 +15,7 @@ export const THEME_LABELS: Record<string, string> = {
 
 export function roundsCaption(rounds: number): string {
   if (rounds === 1) return 'One round, sudden death';
-  return `Best of ${rounds}: first to ${Math.floor(rounds / 2) + 1} wins`;
+  return `Best of ${rounds}: first to ${winsNeeded(rounds)} wins`;
 }
 
 export function matchSummary(c: { difficulty: string; rounds: number; timeLimit: number; theme: string }): string {
@@ -25,4 +25,18 @@ export function matchSummary(c: { difficulty: string; rounds: number; timeLimit:
     `${c.timeLimit}s turns`,
     THEME_LABELS[c.theme] ?? c.theme,
   ].join(' · ');
+}
+
+/** Wins needed to take a match of this many rounds. */
+export const winsNeeded = (totalRounds: number) => Math.floor(totalRounds / 2) + 1;
+
+/**
+ * A match ends as soon as one side can no longer be caught, or when every round is played.
+ * Best of 5 at 3-0 is over: rounds 4 and 5 would change nothing.
+ */
+export function isMatchDecided(roundWinners: readonly (string | null | undefined)[], totalRounds: number): boolean {
+  const need = winsNeeded(totalRounds);
+  const player = roundWinners.filter((w) => w === 'player').length;
+  const bot = roundWinners.filter((w) => w === 'bot').length;
+  return player >= need || bot >= need || player + bot >= totalRounds;
 }
