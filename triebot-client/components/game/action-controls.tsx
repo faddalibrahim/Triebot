@@ -1,16 +1,11 @@
 "use client"
 
-import React, { useState } from 'react';
-import { Zap, Target, BookOpen, X } from 'lucide-react';
-import { 
-  Drawer, 
-  DrawerTrigger, 
-  DrawerContent, 
-  DrawerHeader, 
-  DrawerTitle, 
-  DrawerDescription, 
-  DrawerFooter, 
-  DrawerClose 
+import React, { useEffect, useState } from 'react';
+import { Zap, Target, BookOpen, X, type LucideIcon } from 'lucide-react';
+import {
+  Drawer,
+  DrawerTrigger,
+  DrawerContent,
 } from '@/components/ui/drawer';
 import {
   Dialog,
@@ -25,140 +20,133 @@ import {
 import { Button } from '@/components/ui/button';
 import { RulesContent } from './rules-content';
 import { cn } from '@/lib/utils';
+import type { ChallengeState } from '@/lib/play-input';
 
-import { useGameStore } from '@/store/use-game-store';
-import { OWNER_PLAYER, OWNER_BOT } from '@/lib/constants';
+const ARM_TIMEOUT_MS = 3000;
+
+type ChallengeKind = 'bluff' | 'word';
 
 interface ActionControlsProps {
+  bluff: ChallengeState;
+  word: ChallengeState;
+  /** Letters on the board; a challenge armed for one fragment never fires on another. */
+  fragmentLength: number;
+  forfeitEnabled: boolean;
   onCallBluff: () => void;
   onCallWord: () => void;
   onForfeit: () => void;
-  playSuccessSound: () => void;
-  playErrorSound: () => void;
-  disabled?: boolean;
 }
 
-export const ActionControls: React.FC<ActionControlsProps> = ({ 
-  onCallBluff, 
+const tileBase =
+  "relative flex flex-col items-center justify-center p-2 sm:p-4 gap-1 rounded-xl border leading-none select-none " +
+  "transition-[transform,background-color,border-color,color] duration-150 ease-out";
+
+const tileEnabled =
+  "bg-neo-surface border-white/5 text-white cursor-pointer hover:bg-neo-surface-hover hover:border-white/20 active:scale-[0.97]";
+
+const tileDisabled = "bg-neo-surface/60 border-white/5 text-zinc-500 cursor-not-allowed";
+
+interface TileContentProps {
+  icon: LucideIcon;
+  iconClass: string;
+  label: string;
+  hint: string;
+  enabled: boolean;
+}
+
+function TileContent({ icon: Icon, iconClass, label, hint, enabled }: TileContentProps) {
+  return (
+    <>
+      <Icon
+        aria-hidden
+        className={cn(
+          "w-6 h-6 sm:w-8 sm:h-8 mb-1 transition-colors duration-150",
+          enabled ? iconClass : "text-zinc-600"
+        )}
+      />
+      <span className="font-bold text-xs sm:text-base text-center">{label}</span>
+      <span className="text-[10px] sm:text-xs text-zinc-400 text-center px-1 leading-tight min-h-[1lh]">
+        {hint}
+      </span>
+    </>
+  );
+}
+
+export const ActionControls: React.FC<ActionControlsProps> = ({
+  bluff,
+  word,
+  fragmentLength,
+  forfeitEnabled,
+  onCallBluff,
   onCallWord,
   onForfeit,
-  playSuccessSound,
-  playErrorSound,
-  disabled
 }) => {
-  const { moves } = useGameStore();
-  const [isBluffOpen, setIsBluffOpen] = useState(false);
-  const [isWordOpen, setIsWordOpen] = useState(false);
+  // A challenge costs the round if wrong, so it takes two taps: arm, then confirm.
+  const [armed, setArmed] = useState<{ kind: ChallengeKind; length: number } | null>(null);
 
-  const currentWord = moves.map(m => m.letter).join('');
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(null), ARM_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [armed]);
 
+  const isArmed = (kind: ChallengeKind, state: ChallengeState) =>
+    state.enabled && armed?.kind === kind && armed.length === fragmentLength;
 
-  const handleCallBluff = () => {
-    onCallBluff();
-    setIsBluffOpen(false); // Close drawer immediately
+  const press = (kind: ChallengeKind, state: ChallengeState, fire: () => void) => {
+    if (!state.enabled) return;
+    if (isArmed(kind, state)) {
+      setArmed(null);
+      fire();
+    } else {
+      setArmed({ kind, length: fragmentLength });
+    }
   };
 
-  const handleCallWord = () => {
-    onCallWord();
-    setIsWordOpen(false); // Close drawer immediately
+  const challenge = (
+    kind: ChallengeKind,
+    state: ChallengeState,
+    fire: () => void,
+    icon: LucideIcon,
+    label: string,
+    accent: { icon: string; armed: string }
+  ) => {
+    const on = isArmed(kind, state);
+    return (
+      <button
+        type="button"
+        aria-disabled={!state.enabled}
+        aria-pressed={on}
+        onClick={() => press(kind, state, fire)}
+        className={cn(tileBase, state.enabled ? tileEnabled : tileDisabled, on && accent.armed)}
+      >
+        <TileContent
+          icon={icon}
+          iconClass={accent.icon}
+          label={on ? 'Tap to call' : label}
+          hint={on ? 'Wrong call loses the round' : state.hint}
+          enabled={state.enabled}
+        />
+      </button>
+    );
   };
 
   return (
     <div className="grid grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-8">
-
-      {/* Bluff Call Drawer */}
-      <Drawer open={isBluffOpen} onOpenChange={setIsBluffOpen}>
-        <DrawerTrigger asChild>
-          <button 
-            disabled={disabled}
-            className={cn(
-              "flex flex-col items-center justify-center p-2 sm:p-4 gap-1 bg-neo-surface border border-white/5 rounded-xl text-white transition-all group leading-none",
-              disabled 
-                ? "opacity-40 cursor-not-allowed grayscale-[50%]" 
-                : "hover:bg-neo-surface-hover hover:border-white/20 cursor-pointer"
-            )}
-          >
-            <Zap className={cn(
-              "w-6 h-6 sm:w-8 sm:h-8 mb-1 text-neo-cyan transition-transform",
-              !disabled && "group-hover:scale-110"
-            )} />
-            <span className="font-bold text-xs sm:text-base text-center">Bluff Call</span>
-            <span className="text-[10px] sm:text-xs text-zinc-400 text-center px-1 hidden sm:block">&quot;Fragment can&apos;t form a word!&quot;</span>
-          </button>
-        </DrawerTrigger>
-        <DrawerContent className="bg-neo-bg border-white/10 text-white pb-8">
-          <div className="mx-auto w-full max-w-sm px-4">
-            <DrawerHeader>
-              <DrawerTitle className="text-2xl font-black flex items-center gap-2">
-                <Zap className="text-neo-cyan" /> CHALLENGE BLUFF
-              </DrawerTitle>
-              <DrawerDescription className="text-zinc-400">
-                You are challenging the last move. If no word can be formed starting with <span className="text-white font-mono uppercase">"{currentWord}"</span>, you win the round!
-              </DrawerDescription>
-            </DrawerHeader>
-            <div className="p-4 bg-neo-surface/50 rounded-xl border border-white/5 mt-4">
-              <p className="text-sm text-center mb-4">Are you sure? A failed challenge costs you a point.</p>
-              <Button
-                onClick={handleCallBluff}
-                className="w-full bg-neo-cyan hover:bg-neo-cyan/90 text-black font-bold h-12 rounded-xl"
-              >
-                CONFIRM CHALLENGE
-              </Button>
-            </div>
-          </div>
-        </DrawerContent>
-      </Drawer>
-
-      {/* Word Call Drawer */}
-      <Drawer open={isWordOpen} onOpenChange={setIsWordOpen}>
-        <DrawerTrigger asChild>
-          <button 
-            disabled={disabled}
-            className={cn(
-              "flex flex-col items-center justify-center p-2 sm:p-4 gap-1 bg-neo-surface border border-white/5 rounded-xl text-white transition-all group leading-none",
-              disabled 
-                ? "opacity-40 cursor-not-allowed grayscale-[50%]" 
-                : "hover:bg-neo-surface-hover hover:border-white/20 cursor-pointer"
-            )}
-          >
-            <Target className={cn(
-              "w-6 h-6 sm:w-8 sm:h-8 mb-1 text-neo-pink transition-transform",
-              !disabled && "group-hover:scale-110"
-            )} />
-            <span className="font-bold text-xs sm:text-base text-center">Word Call</span>
-            <span className="text-[10px] sm:text-xs text-zinc-400 text-center px-1 hidden sm:block">&quot;You finished a real word!&quot;</span>
-          </button>
-        </DrawerTrigger>
-        <DrawerContent className="bg-neo-bg border-white/10 text-white pb-8">
-          <div className="mx-auto w-full max-w-sm px-4">
-            <DrawerHeader>
-              <DrawerTitle className="text-2xl font-black flex items-center gap-2">
-                <Target className="text-neo-pink" /> CALL WORD
-              </DrawerTitle>
-              <DrawerDescription className="text-zinc-400">
-                Are you claiming that <span className="text-white font-mono uppercase">"{currentWord}"</span> is a complete valid word?
-              </DrawerDescription>
-            </DrawerHeader>
-            <div className="p-4 bg-neo-surface/50 rounded-xl border border-white/5 mt-4">
-              <p className="text-sm text-center mb-4">If it's a valid word, you win! If not, Triebot wins.</p>
-              <Button 
-                onClick={handleCallWord}
-                className="w-full bg-neo-pink hover:bg-neo-pink/90 text-black font-bold h-12 rounded-xl"
-              >
-                CLAIM WORD
-              </Button>
-            </div>
-          </div>
-        </DrawerContent>
-      </Drawer>
+      {challenge('bluff', bluff, onCallBluff, Zap, 'Bluff Call', {
+        icon: 'text-neo-cyan',
+        armed: 'border-neo-cyan bg-neo-cyan/10 hover:bg-neo-cyan/15 hover:border-neo-cyan',
+      })}
+      {challenge('word', word, onCallWord, Target, 'Word Call', {
+        icon: 'text-neo-pink',
+        armed: 'border-neo-pink bg-neo-pink/10 hover:bg-neo-pink/15 hover:border-neo-pink',
+      })}
 
       {/* Rules Drawer */}
       <Drawer>
         <DrawerTrigger asChild>
-          <button className="flex flex-col items-center justify-center p-2 sm:p-4 gap-1 bg-neo-surface hover:bg-neo-surface-hover border border-white/5 rounded-xl text-white transition-all hover:border-white/20 group cursor-pointer leading-none">
-            <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 mb-1 text-neo-purple group-hover:scale-110 transition-transform" />
-            <span className="font-bold text-xs sm:text-base text-center">Rules</span>
-            <span className="text-[10px] sm:text-xs text-zinc-400 text-center px-1 hidden sm:block">&quot;How to play&quot;</span>
+          <button type="button" className={cn(tileBase, tileEnabled)}>
+            <TileContent icon={BookOpen} iconClass="text-neo-purple" label="Rules" hint="How to play" enabled />
           </button>
         </DrawerTrigger>
         <DrawerContent className="bg-neo-bg border-white/10 text-white pb-8">
@@ -168,44 +156,33 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
 
       {/* Forfeit Dialog */}
       <Dialog>
-        <DialogTrigger render={
-          <button 
-            disabled={disabled}
-            className={cn(
-              "flex flex-col items-center justify-center p-2 sm:p-4 gap-1 bg-neo-surface border border-white/5 rounded-xl text-white transition-all group leading-none",
-              disabled 
-                ? "opacity-40 cursor-not-allowed grayscale-[50%]" 
-                : "hover:bg-neo-surface-hover hover:border-white/20 cursor-pointer"
-            )}
-          >
-            <X className={cn(
-              "w-6 h-6 sm:w-8 sm:h-8 mb-1 text-neo-red transition-transform",
-              !disabled && "group-hover:scale-110"
-            )} />
-            <span className="font-bold text-xs sm:text-base text-center">Forfeit</span>
-            <span className="text-[10px] sm:text-xs text-zinc-400 text-center px-1 hidden sm:block">&quot;Abandon match&quot;</span>
-          </button>
-        } />
+        <DialogTrigger
+          disabled={!forfeitEnabled}
+          render={
+            <button type="button" className={cn(tileBase, forfeitEnabled ? tileEnabled : tileDisabled)}>
+              <TileContent icon={X} iconClass="text-neo-red" label="Forfeit" hint="Leave the match" enabled={forfeitEnabled} />
+            </button>
+          }
+        />
         <DialogContent className="sm:max-w-md bg-neo-surface border-white/5 text-white">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold italic uppercase tracking-tight">Abandon Session?</DialogTitle>
-            <DialogDescription className="text-zinc-500 font-medium">
-              Leaving now will terminate the match and count as a loss. Are you sure?
+            <DialogTitle className="text-xl font-bold italic uppercase tracking-tight">Leave this match?</DialogTitle>
+            <DialogDescription className="text-zinc-400 font-medium">
+              The match ends here and counts as a loss.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex gap-2 sm:justify-end border-none bg-transparent pt-4">
-            <DialogClose render={<Button variant="ghost" className="text-zinc-400 hover:text-white hover:bg-white/5">Cancel</Button>} />
-            <Button 
+            <DialogClose render={<Button variant="ghost" className="text-zinc-400 hover:text-white hover:bg-white/5">Keep playing</Button>} />
+            <Button
               variant="destructive"
-              className="bg-neo-red hover:bg-neo-red/80 text-white border-none font-black shadow-[0_0_20px_rgba(255,50,50,0.3)] transition-all active:scale-95 uppercase tracking-widest px-8"
+              className="bg-neo-red hover:bg-neo-red/80 text-white border-none font-black transition-transform active:scale-[0.97] uppercase tracking-widest px-8"
               onClick={onForfeit}
             >
-              FORFEIT
+              Forfeit
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
     </div>
   );
 };

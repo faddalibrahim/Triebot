@@ -8,6 +8,8 @@ import { WordFragment } from '@/components/game/word-fragment';
 import { ActionControls } from '@/components/game/action-controls';
 import { GameKeyboard } from '@/components/game/game-keyboard';
 import { useSoundEffects } from '@/hooks/use-sound-effects';
+import { usePhysicalKeyboard } from '@/hooks/use-physical-keyboard';
+import { challengeAvailability, canForfeit } from '@/lib/play-input';
 import { ConfettiOverlay } from '@/components/game/confetti-overlay';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -196,11 +198,6 @@ export default function PlayPage() {
     }
   }, [isPlayerTurn, gameState, hasHydrated, roundResult?.show, addMove, playBotMoveSound, toggleTurn, currentWord, matchConfig.theme]);
 
-  const handleTriggerSuccess = () => {
-    playSuccessSound();
-    setShowConfetti(true);
-  };
-
   const handleKeyPress = (key: string) => {
     if (!isPlayerTurn || roundResult?.show) return;
     
@@ -208,6 +205,11 @@ export default function PlayPage() {
     playMoveSound();
     toggleTurn();
   };
+
+  usePhysicalKeyboard(handleKeyPress);
+
+  const roundOver = !!roundResult?.show;
+  const challenges = challengeAvailability({ fragmentLength: moves.length, isPlayerTurn, roundOver });
 
   const handleForfeit = () => {
     playErrorSound();
@@ -238,21 +240,22 @@ export default function PlayPage() {
       
       <GameHeader onForfeit={handleForfeit} />
 
-      <main className="flex-1 min-h-0 flex flex-col items-center justify-start pt-2 sm:pt-4 p-4 sm:p-6 w-full max-w-5xl mx-auto relative z-10">
+      <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-4 sm:p-6 w-full max-w-5xl mx-auto relative z-10">
         <TurnIndicator />
         <WordFragment />
       </main>
 
       <footer className="w-full max-w-4xl flex-none mx-auto px-4 sm:px-6 py-4 pb-6 sm:pb-8 relative z-10">
-        <ActionControls 
-          onCallBluff={handleBluffCall} 
-          onCallWord={handleWordCall}
+        <ActionControls
+          bluff={challenges.bluff}
+          word={challenges.word}
+          fragmentLength={moves.length}
+          forfeitEnabled={canForfeit({ roundOver })}
+          onCallBluff={() => handleBluffCall()}
+          onCallWord={() => handleWordCall()}
           onForfeit={handleForfeit}
-          playSuccessSound={handleTriggerSuccess}
-          playErrorSound={playErrorSound}
-          disabled={!isPlayerTurn || roundResult?.show}
         />
-        <GameKeyboard onKeyPress={handleKeyPress} disabled={!isPlayerTurn || roundResult?.show} />
+        <GameKeyboard onKeyPress={handleKeyPress} disabled={!isPlayerTurn || roundOver} />
       </footer>
 
       {/* Round/Match Result Dialog */}

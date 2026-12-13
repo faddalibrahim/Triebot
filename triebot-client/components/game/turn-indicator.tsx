@@ -1,29 +1,44 @@
 import React from 'react';
-import { Bot } from 'lucide-react';
-
+import { Bot, Flag } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useGameStore } from "@/store/use-game-store";
 
+type Phase = 'player' | 'bot' | 'over';
+
+const COPY: Record<Phase, { title: string; sub: string }> = {
+  player: { title: 'Your move', sub: 'Type or tap a letter' },
+  bot: { title: 'Triebot is thinking', sub: 'Your turn is next' },
+  over: { title: 'Round over', sub: '' },
+};
+
 export const TurnIndicator: React.FC = () => {
-  const { isPlayerTurn } = useGameStore();
-  
+  const isPlayerTurn = useGameStore((s) => s.isPlayerTurn);
+  const roundOver = useGameStore((s) => !!s.roundResult?.show);
+  const phase: Phase = roundOver ? 'over' : isPlayerTurn ? 'player' : 'bot';
+  const { title, sub } = COPY[phase];
+
   return (
-    <div className="h-20 sm:h-24 mb-2 sm:mb-4 flex flex-col items-center justify-center relative w-full">
-      {isPlayerTurn ? (
-        <div className="flex flex-col items-center transition-all duration-500 animate-in fade-in zoom-in-75 slide-in-from-bottom-2">
-          <div className="flex items-center gap-2.5 bg-neo-cyan/10 px-6 py-2 rounded-full border border-neo-cyan/20 shadow-[0_0_20px_rgba(0,255,255,0.1)]">
-            <div className="w-2.5 h-2.5 rounded-full bg-neo-cyan shadow-[0_0_10px_rgba(0,255,255,0.8)] animate-pulse" />
-            <span className="text-base font-black text-neo-cyan uppercase italic tracking-wider leading-none">Your Move</span>
-          </div>
-          <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-bold mt-2 opacity-50">Triebot is waiting</p>
+    // One fixed-height slot for every phase, so the word below never jumps.
+    <div className="h-20 sm:h-24 mb-2 sm:mb-4 flex flex-col items-center justify-center w-full" role="status" aria-live="polite">
+      <div
+        key={phase}
+        className="flex flex-col items-center gap-2 animate-fade-in"
+      >
+        <div
+          className={cn(
+            "flex items-center gap-2.5 px-5 py-2 rounded-full border",
+            phase === 'player' && "bg-neo-cyan/10 border-neo-cyan/25 text-neo-cyan",
+            phase === 'bot' && "bg-neo-purple/10 border-neo-purple/25 text-neo-purple",
+            phase === 'over' && "bg-white/5 border-white/10 text-zinc-300"
+          )}
+        >
+          {phase === 'player' && <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-neo-cyan motion-safe:animate-pulse" />}
+          {phase === 'bot' && <Bot aria-hidden size={18} strokeWidth={2} className="motion-safe:animate-pulse" />}
+          {phase === 'over' && <Flag aria-hidden size={16} strokeWidth={2} />}
+          <span className="text-sm sm:text-base font-black uppercase italic tracking-wider leading-none">{title}</span>
         </div>
-      ) : (
-        <div className="flex flex-col items-center transition-all duration-500 animate-in fade-in zoom-in-75 slide-in-from-top-2">
-          <div className="mb-3 text-neo-purple filter drop-shadow-[0_0_15px_rgba(124,97,255,0.4)] animate-bounce-slow">
-            <Bot size={48} strokeWidth={1.5} />
-          </div>
-          <span className="text-sm font-bold text-zinc-400 uppercase tracking-[0.2em] animate-pulse">Thinking...</span>
-        </div>
-      )}
+        <p className="text-[11px] text-zinc-500 uppercase tracking-[0.2em] font-bold min-h-[1lh]">{sub}</p>
+      </div>
     </div>
   );
 };

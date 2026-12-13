@@ -23,24 +23,52 @@ interface GameHeaderProps {
 }
 
 export const GameHeader: React.FC<GameHeaderProps> = ({ onForfeit }) => {
-  const { round, totalRounds, timeLeft, roundWinners, matchConfig, roundResult } = useGameStore();
+  const { round, totalRounds, timeLeft, roundWinners, matchConfig, roundResult, isPlayerTurn } = useGameStore();
+
+  // Turn timer: a ring that drains in the colour of whoever is on the clock.
+  const RING_R = 20;
+  const RING_C = 2 * Math.PI * RING_R;
+  const roundOver = !!roundResult?.show;
+  const fraction = matchConfig.timeLimit > 0 ? Math.max(0, Math.min(1, timeLeft / matchConfig.timeLimit)) : 0;
+  const urgent = timeLeft <= 5 && !roundOver;
+  const ringColor = roundOver
+    ? '#52525b'
+    : urgent
+      ? 'var(--color-neo-red)'
+      : isPlayerTurn
+        ? 'var(--color-neo-cyan)'
+        : 'var(--color-neo-purple)';
 
   const controlsContent = (
-    <div className="flex items-center gap-1.5 bg-white/5 border border-white/5 p-1 rounded-full hover:border-white/10 transition-colors shadow-lg">
-      {/* Timer Only */}
-      <div className={cn(
-        "flex items-center justify-center w-10 h-10 rounded-full border transition-all duration-300",
-        roundResult?.show 
-          ? "bg-transparent border-transparent opacity-20 grayscale" 
-          : "bg-black/20 border-white/10 shadow-inner"
-      )}>
-        <span className={cn(
-          "text-xs sm:text-sm font-mono font-bold leading-none",
-          timeLeft <= 5 && !roundResult?.show ? "text-neo-red animate-pulse" : "text-white"
-        )}>
-          {timeLeft}
-        </span>
-      </div>
+    <div
+      role="timer"
+      aria-label={roundOver ? 'Turn timer stopped' : `${timeLeft} seconds left on ${isPlayerTurn ? 'your' : "Triebot's"} turn`}
+      className={cn("relative w-12 h-12 transition-opacity duration-200", roundOver && "opacity-40")}
+    >
+      <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden>
+        <circle cx="24" cy="24" r={RING_R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="4" />
+        <circle
+          cx="24"
+          cy="24"
+          r={RING_R}
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={RING_C}
+          strokeDashoffset={RING_C * (1 - fraction)}
+          style={{ stroke: ringColor }}
+          className="timer-ring"
+        />
+      </svg>
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-0 flex items-center justify-center text-sm font-mono font-bold tabular-nums leading-none",
+          urgent ? "text-neo-red" : "text-white"
+        )}
+      >
+        {timeLeft}
+      </span>
     </div>
   );
 
