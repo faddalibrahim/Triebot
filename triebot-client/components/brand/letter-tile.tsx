@@ -12,6 +12,7 @@ const TONES: Record<TileTone, string> = {
 };
 
 const SIZES = {
+  xs: 'w-7 h-8 text-sm rounded',
   sm: 'w-9 h-11 text-lg rounded-md',
   md: 'w-12 h-14 sm:w-14 sm:h-16 text-2xl sm:text-3xl rounded-lg',
   lg: 'w-14 h-[4.5rem] sm:w-[4.5rem] sm:h-[5.5rem] text-4xl sm:text-5xl rounded-xl',

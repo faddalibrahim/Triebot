@@ -86,7 +86,7 @@ export function RoundResultDialog({ onNext, onExit }: RoundResultDialogProps) {
   return (
     // Closing only through the buttons: the round must be acknowledged.
     <Dialog open={!!roundResult?.show} onOpenChange={() => {}}>
-      <DialogContent className="z-[60] sm:max-w-md bg-neo-surface border-white/10 text-white p-6 sm:p-8 rounded-3xl" showCloseButton={false}>
+      <DialogContent className="z-[60] max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain sm:max-w-md bg-neo-surface border-white/10 text-white p-6 sm:p-8 rounded-3xl" showCloseButton={false}>
         {roundResult && (
           <>
             <DialogHeader className="items-center text-center gap-0">
@@ -102,7 +102,7 @@ export function RoundResultDialog({ onNext, onExit }: RoundResultDialogProps) {
               {moves.length > 0 && (
                 <div aria-hidden className="mt-6 flex flex-wrap justify-center gap-1.5">
                   {moves.map((m, i) => (
-                    <LetterTile key={i} letter={m.letter} tone={m.owner === OWNER_BOT ? 'bot' : 'player'} size="sm" />
+                    <LetterTile key={i} letter={m.letter} tone={m.owner === OWNER_BOT ? 'bot' : 'player'} size={moves.length > 14 ? 'xs' : 'sm'} />
                   ))}
                 </div>
               )}
