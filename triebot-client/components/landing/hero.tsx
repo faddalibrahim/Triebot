@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { DemoBoard } from './demo-board';
 import { LetterTile } from '@/components/brand/letter-tile';
 import { linkPrimary, linkSecondary } from './link-styles';
+import { DICTIONARY_WORD_COUNT } from '@/lib/constants';
 
 export const Hero: React.FC = () => {
   return (
@@ -25,7 +26,7 @@ export const Hero: React.FC = () => {
 
         <p className="mt-6 max-w-xl mx-auto lg:mx-0 text-base sm:text-lg text-zinc-400 leading-relaxed text-pretty">
           You and Triebot take turns adding one letter. Whoever completes a real word of four or more letters
-          loses the round. Triebot knows 5,184 words and almost never slips.
+          loses the round. Triebot knows {DICTIONARY_WORD_COUNT.toLocaleString('en-US')} words and almost never slips.
         </p>
 
         <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">

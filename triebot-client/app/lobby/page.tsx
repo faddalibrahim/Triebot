@@ -13,6 +13,7 @@ import {
   THEME_COUNTRIES,
   THEME_ANIMALS,
   THEME_CAPITALS,
+  DICTIONARY_WORD_COUNT,
 } from "@/lib/constants"
 import { roundsCaption, matchSummary } from "@/lib/match-summary"
 import { cn } from "@/lib/utils"
@@ -34,7 +35,7 @@ const ROUNDS = [1, 3, 5, 7, 9]
 const TIMERS = [15, 30, 45, 60]
 
 const THEMES: Option<string>[] = [
-  { value: THEME_DEFAULT, label: <span className="font-bold">Any word</span>, sub: "5,184 words" },
+  { value: THEME_DEFAULT, label: <span className="font-bold">Any word</span>, sub: `${DICTIONARY_WORD_COUNT.toLocaleString("en-US")} words` },
   { value: THEME_COUNTRIES, label: <span className="font-bold">Countries</span>, sub: "Names of countries" },
   { value: THEME_ANIMALS, label: <span className="font-bold">Animals</span>, disabled: true, badge: "Soon" },
   { value: THEME_CAPITALS, label: <span className="font-bold">Capitals</span>, disabled: true, badge: "Soon" },
