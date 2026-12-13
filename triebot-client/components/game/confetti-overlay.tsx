@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent } from 'react';
 import Lottie from 'lottie-react';
 import confettiData from '@/public/lottie/confetti.json';
 
@@ -10,23 +10,20 @@ interface ConfettiOverlayProps {
 }
 
 export const ConfettiOverlay: React.FC<ConfettiOverlayProps> = ({ trigger, onComplete }) => {
-  const [show, setShow] = useState(false);
+  // The parent owns the on/off state; onComplete turns it off after the burst.
+  // Not a dependency: an inline onComplete from the parent would restart the timer on every render.
+  const finish = useEffectEvent(onComplete);
 
   useEffect(() => {
-    if (trigger) {
-      setShow(true);
-      const timer = setTimeout(() => {
-        setShow(false);
-        onComplete();
-      }, 3000); // Confetti duration
-      return () => clearTimeout(timer);
-    }
-  }, [trigger, onComplete]);
+    if (!trigger) return;
+    const timer = setTimeout(finish, 3000); // Confetti duration
+    return () => clearTimeout(timer);
+  }, [trigger]);
 
-  if (!show) return null;
+  if (!trigger) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center">
+    <div className="fixed inset-0 z-[55] pointer-events-none flex items-center justify-center">
       <Lottie 
         animationData={confettiData} 
         loop={false}

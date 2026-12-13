@@ -51,6 +51,16 @@
   }
 }
 
+html {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* No double-tap zoom delay on anything you can press */
+a, button, label, [role="button"] {
+  touch-action: manipulation;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -86,18 +96,66 @@ body {
 
 /* Standard CSS for animations to ensure they are correctly bundled */
 @keyframes enter-letter {
-  0% {
+  from {
     opacity: 0;
-    transform: translate3d(100px, 0, 0) scale(0.5);
+    transform: translate3d(0, 6px, 0) scale(0.9);
   }
-  100% {
+  to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
+/* Every letter is a move, seen dozens of times a round: keep it short. */
 .animate-enter-letter {
-  animation: enter-letter 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-  will-change: transform, opacity;
+  animation: enter-letter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Turn timer ring: drains once a second, linear like a clock. */
+.timer-ring {
+  transition: stroke-dashoffset 1s linear, stroke 200ms ease;
+}
+
+/* Dialogs (Base UI): fade and settle in, leave faster than they arrive. Modals stay centred. */
+[data-slot="dialog-overlay"] {
+  transition: opacity 200ms ease-out;
+}
+[data-slot="dialog-content"] {
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-slot="dialog-overlay"][data-starting-style],
+[data-slot="dialog-overlay"][data-ending-style],
+[data-slot="dialog-content"][data-starting-style],
+[data-slot="dialog-content"][data-ending-style] {
+  opacity: 0;
+}
+[data-slot="dialog-content"][data-starting-style],
+[data-slot="dialog-content"][data-ending-style] {
+  transform: scale(0.96);
+}
+[data-slot="dialog-overlay"][data-ending-style],
+[data-slot="dialog-content"][data-ending-style] {
+  transition-duration: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dialog-content"][data-starting-style],
+  [data-slot="dialog-content"][data-ending-style] {
+    transform: none;
+  }
+  .animate-enter-letter {
+    animation: fade-in 150ms ease both;
+  }
+  .timer-ring {
+    transition: stroke 200ms ease;
+  }
+}

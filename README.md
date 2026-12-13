@@ -80,6 +80,29 @@ flowchart TD
     class CP_Lose1,CP_Lose2 lose;
 ```
 
+### Dictionary
+
+The default word list (`triebot-client/data/dictionary.json`, about 90k words) is built from the public-domain
+[ENABLE](https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt) list, minus offensive words
+([LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words)), with the rules above applied:
+4+ letters, and plurals and verb forms dropped when their base word exists.
+
+```bash
+cd triebot-client
+node tools/build-full-dictionary.mjs enable1.txt blocklist-en.txt
+```
+
+Then update `DICTIONARY_WORD_COUNT` in `lib/constants.ts` (a test checks it).
+
+On Easy and Medium, Triebot aims for everyday words from `data/common-words.json` (about 4.8k words, all inside
+the dictionary) and never finishes an obscure word when it has another option. Hard plays the full list. Every call
+is still judged against the full dictionary. To rebuild the common list after a dictionary change:
+
+```bash
+git show b8be44e:triebot-client/data/dictionary.json > common-source.json
+node tools/build-common-words.mjs common-source.json
+```
+
 ### Tech Stack
 
 #### Frontend

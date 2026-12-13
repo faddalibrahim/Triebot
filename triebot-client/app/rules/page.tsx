@@ -1,86 +1,79 @@
-import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { SiteHeader } from '@/components/brand/site-header';
+import { LetterTile } from '@/components/brand/letter-tile';
+import { Moves } from '@/components/landing/moves';
+import { linkPrimary } from '@/components/landing/link-styles';
+import { WORD_RULES, MATCH_RULES } from '@/lib/rules-copy';
+import { DICTIONARY_WORD_COUNT } from '@/lib/constants';
+
+export const metadata: Metadata = {
+  title: 'How to play',
+  description: 'The rules of Ghost against Triebot: add letters, call bluffs, and never finish the word.',
+  alternates: { canonical: '/rules' },
+};
+
+function RuleList({ items, wide = false }: { items: readonly { title: string; body: string }[]; wide?: boolean }) {
+  return (
+    <ul className={`mt-8 grid sm:grid-cols-2 gap-3 ${wide ? 'lg:grid-cols-3' : ''}`}>
+      {items.map((r) => (
+        <li key={r.title} className="rounded-2xl border border-white/10 bg-neo-surface/50 p-5">
+          <p className="font-bold text-white">{r.title}</p>
+          <p className="mt-1.5 text-zinc-400 leading-relaxed text-pretty">{r.body}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function RulesPage() {
   return (
-    <div className="min-h-screen bg-neo-bg text-foreground overflow-x-hidden selection:bg-neo-purple/30 relative">
+    <div className="relative min-h-screen bg-neo-bg text-foreground selection:bg-neo-purple/30 overflow-x-hidden">
+      <SiteHeader current="rules" />
 
-      
-      <div className="max-w-4xl mx-auto px-6 py-20 md:py-32 relative z-10">
-        <div className="mb-16">
-          <Link href="/" className="inline-flex items-center text-zinc-400 hover:text-white transition-colors mb-8 font-medium">
-            <span className="mr-2">←</span> Back to Home
-          </Link>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-200 to-zinc-500 mb-6 drop-shadow-xl">
-            How to Play <span className="text-neo-purple">Triebot</span>
+      <main id="main">
+        <section className="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-16 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-neo-cyan">How to play</p>
+          <h1 className="mt-4 max-w-3xl text-4xl sm:text-6xl font-extrabold tracking-tight text-white text-balance">
+            Take turns adding letters. Don&apos;t be the one to finish a word.
           </h1>
-          <p className="text-xl text-zinc-400 leading-relaxed max-w-2xl">
-            Triebot is a virtually unbeatable opponent in the classic game of Ghost. Take turns building a word together, but whatever you do... don't be the one to finish it.
+          <p className="mt-6 max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed text-pretty">
+            Ghost is an old word game. Every letter you add must still lead to a real word, but if your letter
+            completes one, you lose the round.
           </p>
-        </div>
+          <div aria-hidden className="mt-10 flex flex-wrap gap-2">
+            {['G', 'H', 'O', 'S'].map((l, i) => (
+              <LetterTile key={l} letter={l} tone={i % 2 ? 'bot' : 'player'} />
+            ))}
+            <LetterTile letter="T" tone="slot-bot" />
+          </div>
+          <p className="mt-3 text-sm text-zinc-500">GHOS is safe. Whoever adds the T loses.</p>
+        </section>
 
-        <div className="grid gap-12">
-          
-          {/* Section: The Rulebook */}
-          <section>
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-neo-surface text-neo-purple text-sm">1</span>
-              The Rulebook
-            </h2>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {[
-                "Words must be 4+ letters.",
-                "No plurals (e.g., apples, bananas).",
-                "No verb tense variants (e.g., walking, walked).",
-                "No names or brands (e.g., Microsoft, Michael).",
-                "You cannot repeat a word in the same game session."
-              ].map((rule, idx) => (
-                <div key={idx} className="bg-neo-surface/50 border border-white/5 p-5 rounded-xl text-zinc-300 shadow-sm">
-                  {rule}
-                </div>
-              ))}
-            </div>
-          </section>
+        <Moves />
 
-          {/* Section: Your Turn */}
-          <section>
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-neo-surface text-neo-purple text-sm">2</span>
-              Making a Move
-            </h2>
-            <p className="text-zinc-400 mb-6">On your turn, you have three options to choose from:</p>
-            
-            <div className="space-y-4">
-              {/* Move 1 */}
-              <div className="bg-neo-surface border border-white/5 p-6 rounded-2xl">
-                <h3 className="text-xl font-bold text-white mb-2 text-neo-cyan">Add a Letter</h3>
-                <p className="text-zinc-400 leading-relaxed">
-                  Append one character to the current word fragment. The resulting fragment must still have the potential to form a real, valid dictionary word. Play then seamlessly passes to the next player.
-                </p>
-              </div>
+        <section aria-labelledby="words-heading" className="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-20">
+          <h2 id="words-heading" className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
+            What counts as a word
+          </h2>
+          <p className="mt-4 max-w-2xl text-zinc-400 text-base sm:text-lg text-pretty">
+            Triebot plays from a list of {DICTIONARY_WORD_COUNT.toLocaleString('en-US')} English words, and every call is
+            judged against it.
+          </p>
+          <RuleList items={WORD_RULES} />
+        </section>
 
-              {/* Move 2 */}
-              <div className="bg-neo-surface border border-white/5 p-6 rounded-2xl relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-neo-purple" />
-                <h3 className="text-xl font-bold text-white mb-2">Bluff Call</h3>
-                <p className="text-zinc-400 leading-relaxed">
-                  Challenge the previous player, claiming that their fragment <strong>cannot possibly</strong> form a valid word. If no valid word exists, you win! But if the previous player can state a valid word that starts with the fragment, they win and you lose.
-                </p>
-              </div>
-
-              {/* Move 3 */}
-              <div className="bg-neo-surface border border-white/5 p-6 rounded-2xl relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-1 h-full bg-neo-pink" />
-                <h3 className="text-xl font-bold text-white mb-2">Word Call</h3>
-                <p className="text-zinc-400 leading-relaxed">
-                  Challenge the previous player, claiming they <strong>already finished</strong> a valid word (4+ letters). If they did indeed complete a word, you win! But if the fragment is not a real complete word, you lose the challenge.
-                </p>
-              </div>
-            </div>
-          </section>
-
-        </div>
-      </div>
+        <section aria-labelledby="match-heading" className="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-24">
+          <h2 id="match-heading" className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-balance">
+            Winning a match
+          </h2>
+          <RuleList items={MATCH_RULES} wide />
+          <Link href="/lobby" className={`${linkPrimary} mt-12`}>
+            Start a match <ArrowRight aria-hidden size={20} />
+          </Link>
+        </section>
+      </main>
     </div>
   );
 }

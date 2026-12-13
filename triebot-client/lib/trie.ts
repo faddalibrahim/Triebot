@@ -2,6 +2,7 @@ import dictionaryRaw from '../data/dictionary.json'
 import countriesRaw from '../data/countries.json'
 import capitalsRaw from '../data/capitals.json'
 import animalsRaw from '../data/animals.json'
+import commonWordsRaw from '../data/common-words.json'
 import { THEME_DEFAULT, THEME_COUNTRIES, THEME_CAPITALS, THEME_ANIMALS } from './constants'
 
 export type GameTheme = typeof THEME_DEFAULT | typeof THEME_COUNTRIES | typeof THEME_CAPITALS | typeof THEME_ANIMALS
@@ -171,4 +172,19 @@ function buildGameTrie(theme: GameTheme = THEME_DEFAULT): Trie {
     return trie
 }
 
-export { Trie, TrieNode, buildGameTrie }
+let commonTrie: Trie | null = null
+
+/**
+ * Everyday words (a subset of the default dictionary) that Triebot aims for on easy and medium,
+ * so it doesn't win with words nobody knows. Calls are still judged against the full dictionary.
+ */
+function buildCommonTrie(): Trie {
+    if (commonTrie) return commonTrie
+    const trie = new Trie()
+    trie.insertAll(commonWordsRaw as string[])
+    trie.computeWinningStates(trie.root)
+    commonTrie = trie
+    return trie
+}
+
+export { Trie, TrieNode, buildGameTrie, buildCommonTrie }
