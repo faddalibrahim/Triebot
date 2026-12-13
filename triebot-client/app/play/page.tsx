@@ -21,6 +21,8 @@ export default function PlayPage() {
   const router = useRouter();
   const [hasHydrated, setHasHydrated] = useState(false);
   const botRef = useRef<Triebot | null>(null);
+  // How many moves the bot's pointer has taken in, so no letter is ever applied twice.
+  const botSyncedRef = useRef(0);
 
   const { playMoveSound, playBotMoveSound, playSuccessSound, playErrorSound } = useSoundEffects();
   
@@ -66,6 +68,7 @@ export default function PlayPage() {
       botRef.current = new Triebot(matchConfig.difficulty as Difficulty, matchConfig.theme as GameTheme);
       // Catch up bot if hydrating an active game
       moves.forEach(m => botRef.current!.receiveMove(m.letter));
+      botSyncedRef.current = moves.length;
     }
   }, [gameState, hasHydrated, matchConfig]);
 
@@ -75,13 +78,14 @@ export default function PlayPage() {
     
     if (moves.length === 0) {
       botRef.current.reset(); // New round
-    } else {
-      const lastMove = moves[moves.length - 1];
-      // Only sync if it was the player making the move, 
-      // the bot will pre-sync its own moves to ensure O(1) performance
-      if (lastMove.owner === OWNER_PLAYER) {
-        botRef.current.receiveMove(lastMove.letter);
-      }
+      botSyncedRef.current = 0;
+      return;
+    }
+    // Apply every move the bot hasn't seen yet, from either player, exactly once.
+    // (After a reload the hydrate effect has already caught up on all of them.)
+    while (botSyncedRef.current < moves.length) {
+      botRef.current.receiveMove(moves[botSyncedRef.current].letter);
+      botSyncedRef.current++;
     }
   }, [moves.length]);
 
@@ -176,7 +180,6 @@ export default function PlayPage() {
         const nextChar = botRef.current!.getNextMove();
         
         if (nextChar) {
-          botRef.current!.receiveMove(nextChar); // O(1) local sync
           addMove({ letter: nextChar, owner: OWNER_BOT });
           playBotMoveSound();
           toggleTurn();
