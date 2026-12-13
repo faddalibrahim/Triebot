@@ -34,8 +34,8 @@ export default function RulesPage() {
                 "No verb tense variants (e.g., walking, walked).",
                 "No names or brands (e.g., Microsoft, Michael).",
                 "You cannot repeat a word in the same game session."
-              ].map((rule, idx) => (
-                <div key={idx} className="bg-neo-surface/50 border border-white/5 p-5 rounded-xl text-zinc-300 shadow-sm">
+              ].map((rule) => (
+                <div key={rule} className="bg-neo-surface/50 border border-white/5 p-5 rounded-xl text-zinc-300 shadow-sm">
                   {rule}
                 </div>
               ))}

@@ -29,8 +29,8 @@ export const RulesContent: React.FC = () => {
               "No verb tense variants.",
               "No names or brands.",
               "Cannot repeat a word in a session."
-            ].map((rule, idx) => (
-              <div key={idx} className="bg-neo-surface/40 border border-white/5 p-3 rounded-lg text-sm text-zinc-300">
+            ].map((rule) => (
+              <div key={rule} className="bg-neo-surface/40 border border-white/5 p-3 rounded-lg text-sm text-zinc-300">
                 {rule}
               </div>
             ))}

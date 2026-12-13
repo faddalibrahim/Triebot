@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { GameHeader } from '@/components/game/game-header';
 import { TurnIndicator } from '@/components/game/turn-indicator';
@@ -10,6 +10,7 @@ import { GameKeyboard } from '@/components/game/game-keyboard';
 import { RoundResultDialog } from '@/components/game/round-result-dialog';
 import { useSoundEffects } from '@/hooks/use-sound-effects';
 import { usePhysicalKeyboard } from '@/hooks/use-physical-keyboard';
+import { useStoreHydrated } from '@/hooks/use-store-hydrated';
 import { challengeAvailability, canForfeit } from '@/lib/play-input';
 import { ConfettiOverlay } from '@/components/game/confetti-overlay';
 import { useGameStore } from '@/store/use-game-store';
@@ -19,10 +20,8 @@ import { PLAYING, ENDED, IDLE, OWNER_PLAYER, OWNER_BOT, CHALLENGE_TIMEOUT, CHALL
 
 export default function PlayPage() {
   const router = useRouter();
-  const [hasHydrated, setHasHydrated] = useState(false);
+  const hasHydrated = useStoreHydrated();
   const botRef = useRef<Triebot | null>(null);
-  // How many moves the bot's pointer has taken in, so no letter is ever applied twice.
-  const botSyncedRef = useRef(0);
 
   const { playMoveSound, playBotMoveSound, playSuccessSound, playErrorSound } = useSoundEffects();
   
@@ -47,12 +46,8 @@ export default function PlayPage() {
     matchConfig,
   } = useGameStore();
 
-  // Handle Hydration
-  useEffect(() => {
-    setHasHydrated(true);
-  }, []);
-
-  // Redirect if game hasn't started (Game Guard)
+  // Game guard. The match lives in localStorage, so the server can't redirect for us:
+  // this has to wait until the saved state is read on the client.
   useEffect(() => {
     if (hasHydrated && gameState !== PLAYING && gameState !== ENDED) {
       router.replace('/lobby');
@@ -62,32 +57,21 @@ export default function PlayPage() {
   // Derived State
   const currentWord = moves.map(m => m.letter).join('');
 
-  // Hydrate Bot Instance
-  useEffect(() => {
-    if (gameState === PLAYING && hasHydrated && !botRef.current) {
-      botRef.current = new Triebot(matchConfig.difficulty as Difficulty, matchConfig.theme as GameTheme);
-      // Catch up bot if hydrating an active game
-      moves.forEach(m => botRef.current!.receiveMove(m.letter));
-      botSyncedRef.current = moves.length;
-    }
-  }, [gameState, hasHydrated, matchConfig]);
-
-  // Sync Player Moves to Bot Pointer
-  useEffect(() => {
-    if (!botRef.current) return;
-    
-    if (moves.length === 0) {
-      botRef.current.reset(); // New round
-      botSyncedRef.current = 0;
-      return;
-    }
-    // Apply every move the bot hasn't seen yet, from either player, exactly once.
-    // (After a reload the hydrate effect has already caught up on all of them.)
-    while (botSyncedRef.current < moves.length) {
-      botRef.current.receiveMove(moves[botSyncedRef.current].letter);
-      botSyncedRef.current++;
-    }
-  }, [moves.length]);
+  /**
+   * Triebot's pointer, rebuilt from the move list right before it plays.
+   * Replaying a word of at most ~28 letters is a handful of map lookups, and it can never
+   * drift from the board: not after a reload, a new round or a new match.
+   */
+  const botAt = (letters: string[]) => {
+    const difficulty = matchConfig.difficulty as Difficulty;
+    const theme = matchConfig.theme as GameTheme;
+    if (!botRef.current) botRef.current = new Triebot(difficulty, theme);
+    const bot = botRef.current;
+    bot.setDifficulty(difficulty);
+    bot.setTheme(theme); // also resets the pointer
+    letters.forEach(l => bot.receiveMove(l));
+    return bot;
+  };
 
   // Timer Effect
   useEffect(() => {
@@ -154,51 +138,54 @@ export default function PlayPage() {
     recordRoundResult(winner, CHALLENGE_WORD, initiator);
   };
 
-  // Bot AI Turn Execution
-  useEffect(() => {
-    if (!isPlayerTurn && gameState === PLAYING && hasHydrated && !roundResult?.show && botRef.current) {
-      // Small timeout to simulate "thinking" and make the UI feel reactive
-      const botThinkingTimeout = setTimeout(() => {
-        const latestState = useGameStore.getState();
-        if (latestState.gameState !== PLAYING || latestState.roundResult?.show) return;
+  // Triebot's turn. An effect event always sees the latest state, so the thinking delay
+  // isn't restarted every time the timer re-renders the page.
+  const playBotTurn = useEffectEvent(() => {
+    const latestState = useGameStore.getState();
+    if (latestState.gameState !== PLAYING || latestState.roundResult?.show || latestState.isPlayerTurn) return;
 
-        const trie = buildGameTrie(matchConfig.theme as GameTheme);
+    const trie = buildGameTrie(matchConfig.theme as GameTheme);
 
-        // 1. Did the human complete a word? Bot instantly catches them!
-        if (currentWord.length >= 4 && trie.search(currentWord)) {
-          handleWordCall(OWNER_BOT);
-          return;
-        }
-
-        // 2. Did the human play an invalid prefix? Bot instantly calls bluff!
-        if (!trie.startsWith(currentWord)) {
-          handleBluffCall(OWNER_BOT);
-          return;
-        }
-
-        // 3. Game continues, calculate next optimal move
-        const nextChar = botRef.current!.getNextMove();
-        
-        if (nextChar) {
-          addMove({ letter: nextChar, owner: OWNER_BOT });
-          playBotMoveSound();
-          toggleTurn();
-        } else {
-          // If the bot genuinely has no valid moves left in the dictionary (cornered)
-          // it must resign by making a random invalid letter or forcing a bluff.
-          // For Ghost, if it can't play, the word is effectively trapped.
-          // We will bluff as a fallback.
-          handleBluffCall(OWNER_BOT);
-        }
-
-      }, 1000 + Math.random() * 800); // Between 1.0s and 1.8s
-
-      return () => clearTimeout(botThinkingTimeout);
+    // 1. Did the human complete a word? Bot instantly catches them!
+    if (currentWord.length >= 4 && trie.search(currentWord)) {
+      handleWordCall(OWNER_BOT);
+      return;
     }
-  }, [isPlayerTurn, gameState, hasHydrated, roundResult?.show, addMove, playBotMoveSound, toggleTurn, currentWord, matchConfig.theme]);
+
+    // 2. Did the human play an invalid prefix? Bot instantly calls bluff!
+    if (!trie.startsWith(currentWord)) {
+      handleBluffCall(OWNER_BOT);
+      return;
+    }
+
+    // 3. Game continues, calculate next optimal move
+    const nextChar = botAt(latestState.moves.map(m => m.letter)).getNextMove();
+    
+    if (nextChar) {
+      addMove({ letter: nextChar, owner: OWNER_BOT });
+      playBotMoveSound();
+      toggleTurn();
+    } else {
+      // If the bot genuinely has no valid moves left in the dictionary (cornered)
+      // it must resign by making a random invalid letter or forcing a bluff.
+      // For Ghost, if it can't play, the word is effectively trapped.
+      // We will bluff as a fallback.
+      handleBluffCall(OWNER_BOT);
+    }
+  });
+
+  const botToMove = hasHydrated && gameState === PLAYING && !isPlayerTurn && !roundResult?.show;
+  useEffect(() => {
+    if (!botToMove) return;
+    // Small delay to simulate "thinking": between 1.0s and 1.8s
+    const botThinkingTimeout = setTimeout(playBotTurn, 1000 + Math.random() * 800);
+    return () => clearTimeout(botThinkingTimeout);
+  }, [botToMove, moves.length]);
 
   const handleKeyPress = (key: string) => {
-    if (!isPlayerTurn || roundResult?.show) return;
+    // Read the store, not render values: two keys pressed in the same frame must not both land.
+    const latest = useGameStore.getState();
+    if (!latest.isPlayerTurn || latest.roundResult?.show || latest.gameState !== PLAYING) return;
     
     addMove({ letter: key, owner: OWNER_PLAYER });
     playMoveSound();
