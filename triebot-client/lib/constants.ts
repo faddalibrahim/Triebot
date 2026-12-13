@@ -25,4 +25,4 @@ export const MODE_MULTIPLAYER = "local-multiplayer";
 
 
 // Words in data/dictionary.json, shown to players. A test keeps it in sync after a rebuild.
-export const DICTIONARY_WORD_COUNT = 89835;
+export const DICTIONARY_WORD_COUNT = 89826;

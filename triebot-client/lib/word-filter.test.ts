@@ -38,6 +38,16 @@ describe('filterGhostWords', () => {
     expect(out).toEqual(['make', 'race', 'stop', 'walk']);
   });
 
+  it('drops -ying forms of -ie verbs', () => {
+    const out = run(['vie', 'vying', 'die', 'dying', 'lie', 'lying', 'tie', 'tying', 'envy', 'envying']);
+    expect(out).toEqual(['envy']);
+  });
+
+  it('keeps -ying adjectives that are not just verb forms', () => {
+    const out = run(['outlie', 'outlying', 'underlie', 'underlying']);
+    expect(out).toEqual(expect.arrayContaining(['outlying', 'underlying']));
+  });
+
   it('keeps -ing and -ed words that have no base verb in the list', () => {
     const out = run(['naked', 'sacred', 'hundred', 'pudding']);
     expect(out).toEqual(['hundred', 'naked', 'pudding', 'sacred']);

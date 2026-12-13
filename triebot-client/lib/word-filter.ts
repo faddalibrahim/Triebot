@@ -9,6 +9,7 @@ const SAFE_WORDS = new Set([
   'swing', 'wring', 'morning', 'evening', 'ceiling', 'nothing', 'during', 'wedding', 'meaning',
   'exceed', 'succeed', 'proceed', 'hundred', 'infrared', 'sacred', 'wicked', 'need', 'seed', 'feed',
   'bleed', 'speed', 'weed', 'reed', 'steed', 'deed', 'creed', 'greed', 'breed', 'shed', 'sled', 'united',
+  'outlying', 'underlying',
 ]);
 
 // Singular words whose stem happens to be another word (genu, necropoli, cerci).
@@ -41,6 +42,7 @@ function isVerbForm(word: string, all: Set<string>): boolean {
   if (word.endsWith('ing')) {
     const stem = word.slice(0, -3);
     bases.push(stem, stem + 'e', undoubled(stem)); // walking, making, stopping
+    if (word.endsWith('ying')) bases.push(word.slice(0, -4) + 'ie'); // vying, dying, lying
   } else if (word.endsWith('ed')) {
     const stem = word.slice(0, -2);
     bases.push(stem, word.slice(0, -1), undoubled(stem)); // walked, raced, stopped
