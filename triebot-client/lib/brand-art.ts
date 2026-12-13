@@ -14,11 +14,19 @@ export const BRAND = {
 
 type Tone = 'player' | 'bot' | 'slot';
 
-/** One letter tile, the same shape as the in-game LetterTile. */
-export function tile(letter: string, tone: Tone, w: number): ReactElement {
+/**
+ * One letter tile, the same shape as the in-game LetterTile.
+ * `strong` gives a brighter border and a solid bottom edge, for artwork that is viewed small (share card).
+ */
+export function tile(letter: string, tone: Tone, w: number, { strong = false } = {}): ReactElement {
   const hgt = Math.round(w * 1.15);
   const color = tone === 'bot' ? BRAND.purple : BRAND.cyan;
   const filled = tone !== 'slot';
+  const borderWidth = strong ? Math.round(w * 0.035) : Math.max(2, Math.round(w * 0.03));
+  const borderColor = strong
+    ? tone === 'bot' ? 'rgba(124,97,255,0.8)' : 'rgba(0,209,255,0.75)'
+    : tone === 'bot' || tone === 'slot' ? 'rgba(124,97,255,0.55)' : 'rgba(0,209,255,0.45)';
+  const edge = strong ? '#0b0c10' : 'rgba(0,0,0,0.45)';
   return h(
     'div',
     {
@@ -30,8 +38,8 @@ export function tile(letter: string, tone: Tone, w: number): ReactElement {
         height: hgt,
         borderRadius: Math.round(w * 0.18),
         background: filled ? (tone === 'bot' ? BRAND.botTile : BRAND.playerTile) : 'transparent',
-        border: `${Math.max(2, Math.round(w * 0.03))}px ${filled ? 'solid' : 'dashed'} ${tone === 'bot' || tone === 'slot' ? 'rgba(124,97,255,0.55)' : 'rgba(0,209,255,0.45)'}`,
-        boxShadow: filled ? `0 ${Math.round(w * 0.07)}px 0 0 rgba(0,0,0,0.45)` : 'none',
+        border: `${borderWidth}px ${filled ? 'solid' : 'dashed'} ${borderColor}`,
+        boxShadow: filled ? `0 ${Math.round(w * 0.07)}px 0 0 ${edge}` : 'none',
         color: tone === 'slot' ? 'rgba(124,97,255,0.8)' : color,
         fontSize: Math.round(w * 0.66),
         fontWeight: 700,
@@ -76,67 +84,67 @@ export function wordmark(height: number, textColor = 'white'): ReactElement {
   );
 }
 
-/** The 1200x630 share card. */
+/**
+ * The 1200x630 share card: the headline acts out its own line. "Don't finish / the W O R D", with the
+ * last tile (D, yours) lifted and tilted, not yet placed. Tiles alternate Triebot and you, so the D is
+ * the player's: placing it would complete WORD.
+ */
 export function ogCard(): ReactElement {
+  const headline = { display: 'flex', fontSize: 128, fontWeight: 700, color: 'white', letterSpacing: -3.5, lineHeight: 1 } as const;
+  const t = (letter: string, tone: Tone) => tile(letter, tone, 120, { strong: true });
   return h(
     'div',
     {
       style: {
+        position: 'relative',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
-        width: '100%',
-        height: '100%',
-        padding: '64px 72px',
+        alignItems: 'center',
+        width: 1200,
+        height: 630,
+        paddingTop: 64,
         background: BRAND.bg,
         backgroundImage:
-          'radial-gradient(circle at 85% 20%, rgba(124,97,255,0.22), transparent 45%), radial-gradient(circle at 10% 90%, rgba(0,209,255,0.12), transparent 40%)',
-        color: 'white',
+          'radial-gradient(circle at 50% 42%, rgba(124,97,255,0.22), transparent 55%), radial-gradient(circle at 50% 115%, rgba(0,209,255,0.16), transparent 45%)',
         fontFamily: 'Google Sans',
       },
     },
+    wordmark(52),
+    h('div', { style: { ...headline, marginTop: 40 } }, 'Don’t finish'),
     h(
       'div',
-      { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
-      wordmark(64),
-      // Call to action: where to play, as a button-like pill.
+      { style: { display: 'flex', alignItems: 'center', marginTop: 32 } },
+      h('div', { style: { ...headline, transform: 'translateY(-8px)' } }, 'the'),
       h(
         'div',
-        {
-          style: {
-            display: 'flex',
-            alignItems: 'center',
-            padding: '16px 28px',
-            borderRadius: 18,
-            background: BRAND.purple,
-            boxShadow: '0 6px 0 0 rgba(0,0,0,0.4)',
-            fontSize: 28,
-            fontWeight: 700,
-            color: 'white',
-          },
+        { style: { display: 'flex', alignItems: 'center', gap: 16, marginLeft: 28 } },
+        t('W', 'bot'),
+        t('O', 'player'),
+        t('R', 'bot'),
+        h('div', { style: { display: 'flex', transform: 'translateY(-18px) rotate(10deg)' } }, t('D', 'player')),
+      ),
+    ),
+    h(
+      'div',
+      {
+        style: {
+          display: 'flex',
+          alignItems: 'center',
+          marginTop: 46,
+          padding: '14px 30px',
+          borderRadius: 999,
+          border: '2px solid rgba(255,255,255,0.22)',
+          fontSize: 30,
         },
-        'Play free at triebot.faddal.dev  →',
-      ),
-    ),
-    h(
-      'div',
-      { style: { display: 'flex', flexDirection: 'column' } },
-      h('div', { style: { display: 'flex', fontSize: 104, fontWeight: 700, letterSpacing: -3, lineHeight: 1 } }, 'Don’t finish the word.'),
+      },
+      h('div', { style: { display: 'flex', fontWeight: 700, color: 'white' } }, 'Play free'),
+      // Arrow drawn as a shape: the subset fonts carry no arrow glyph.
       h(
-        'div',
-        { style: { display: 'flex', marginTop: 22, fontSize: 34, fontWeight: 500, color: BRAND.muted } },
-        'The word game Ghost, against a bot that almost never loses.',
+        'svg',
+        { width: 28, height: 28, viewBox: '0 0 24 24', style: { margin: '0 14px' } },
+        h('path', { d: 'M4 12h15M13 6l6 6-6 6', fill: 'none', stroke: BRAND.muted, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' }),
       ),
-    ),
-    h(
-      'div',
-      { style: { display: 'flex', alignItems: 'flex-end', gap: 18 } },
-      tile('G', 'player', 104),
-      tile('H', 'bot', 104),
-      tile('O', 'player', 104),
-      tile('S', 'bot', 104),
-      tile('T', 'slot', 104),
-      h('div', { style: { display: 'flex', marginLeft: 22, marginBottom: 14, fontSize: 28, fontWeight: 500, color: BRAND.muted } }, 'Whoever adds the T loses.'),
+      h('div', { style: { display: 'flex', fontWeight: 500, color: BRAND.cyan } }, 'triebot.faddal.dev'),
     ),
   );
 }
