@@ -17,7 +17,7 @@ import { ConfettiOverlay } from '@/components/game/confetti-overlay';
 import { useGameStore } from '@/store/use-game-store';
 import { buildGameTrie, GameTheme } from '@/lib/trie';
 import { Triebot, Difficulty } from '@/lib/triebot';
-import { PLAYING, ENDED, IDLE, OWNER_PLAYER, OWNER_BOT, CHALLENGE_TIMEOUT, CHALLENGE_WORD, CHALLENGE_BLUFF } from '@/lib/constants';
+import { PLAYING, ENDED, OWNER_PLAYER, OWNER_BOT, CHALLENGE_TIMEOUT, CHALLENGE_WORD, CHALLENGE_BLUFF } from '@/lib/constants';
 
 export default function PlayPage() {
   const router = useRouter();
@@ -41,7 +41,6 @@ export default function PlayPage() {
     roundWinners,
     totalRounds,
     recordRoundResult,
-    clearRoundResult,
     roundResult,
     startGame,
     matchConfig,
@@ -76,7 +75,7 @@ export default function PlayPage() {
 
   // Timer Effect
   useEffect(() => {
-    if (gameState !== PLAYING || (roundResult && roundResult.show)) return;
+    if (gameState !== PLAYING || roundResult?.show) return;
     
     if (timeLeft <= 0) {
       if (isPlayerTurn) {
