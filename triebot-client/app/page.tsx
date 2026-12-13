@@ -2,20 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/landing/hero";
 import { Moves } from "@/components/landing/moves";
-import { LetterTile } from "@/components/landing/letter-tile";
+import { Wordmark } from "@/components/brand/wordmark";
 import { linkPrimary } from "@/components/landing/link-styles";
-
-function Wordmark() {
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <span aria-hidden className="inline-flex gap-0.5">
-        <LetterTile letter="T" tone="player" size="sm" className="w-7 h-8 text-sm rounded" />
-        <LetterTile letter="B" tone="bot" size="sm" className="w-7 h-8 text-sm rounded" />
-      </span>
-      <span className="text-lg font-extrabold tracking-tight text-white">Triebot</span>
-    </span>
-  );
-}
 
 export default function Home() {
   return (
