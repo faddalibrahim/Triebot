@@ -1,5 +1,5 @@
 import React from 'react';
-import { LetterTile } from '@/components/landing/letter-tile';
+import { LetterTile } from '@/components/brand/letter-tile';
 
 /** The Triebot wordmark: your tile and Triebot's tile, side by side. */
 export function Wordmark() {

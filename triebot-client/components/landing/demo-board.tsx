@@ -5,7 +5,7 @@ import { Bot } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DEMO_ROUNDS, demoFrame } from '@/lib/landing-demo';
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
-import { LetterTile } from './letter-tile';
+import { LetterTile } from '@/components/brand/letter-tile';
 
 const HOLD_RESULT_MS = 3000;
 const PLAYER_MS = 650;

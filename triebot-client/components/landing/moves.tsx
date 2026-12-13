@@ -1,6 +1,6 @@
 import React from 'react';
 import { Zap, Target, Plus, type LucideIcon } from 'lucide-react';
-import { LetterTile, type TileTone } from './letter-tile';
+import { LetterTile, type TileTone } from '@/components/brand/letter-tile';
 
 interface Move {
   icon: LucideIcon;

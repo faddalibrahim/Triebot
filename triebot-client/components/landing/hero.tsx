@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { DemoBoard } from './demo-board';
-import { LetterTile } from './letter-tile';
+import { LetterTile } from '@/components/brand/letter-tile';
 import { linkPrimary, linkSecondary } from './link-styles';
 
 export const Hero: React.FC = () => {

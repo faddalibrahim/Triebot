@@ -38,13 +38,14 @@ interface ActionControlsProps {
 }
 
 const tileBase =
-  "relative flex flex-col items-center justify-center p-2 sm:p-4 gap-1 rounded-xl border leading-none select-none " +
-  "transition-[transform,background-color,border-color,color] duration-150 ease-out";
+  "relative flex flex-col items-center justify-center px-1.5 py-3 sm:p-4 gap-1 rounded-2xl border leading-none select-none " +
+  "transition-[transform,background-color,border-color,color] duration-150 ease-out " +
+  "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neo-cyan/35";
 
 const tileEnabled =
-  "bg-neo-surface border-white/5 text-white cursor-pointer hover:bg-neo-surface-hover hover:border-white/20 active:scale-[0.97]";
+  "border-white/10 bg-white/[0.03] text-white cursor-pointer hover:border-white/25 hover:bg-white/[0.06] active:scale-[0.97]";
 
-const tileDisabled = "bg-neo-surface/60 border-white/5 text-zinc-500 cursor-not-allowed";
+const tileDisabled = "border-white/5 bg-transparent text-zinc-500 cursor-not-allowed";
 
 interface TileContentProps {
   icon: LucideIcon;
@@ -60,11 +61,11 @@ function TileContent({ icon: Icon, iconClass, label, hint, enabled }: TileConten
       <Icon
         aria-hidden
         className={cn(
-          "w-6 h-6 sm:w-8 sm:h-8 mb-1 transition-colors duration-150",
+          "w-5 h-5 sm:w-6 sm:h-6 mb-1 transition-colors duration-150",
           enabled ? iconClass : "text-zinc-600"
         )}
       />
-      <span className="font-bold text-xs sm:text-base text-center">{label}</span>
+      <span className="font-bold text-xs sm:text-sm text-center">{label}</span>
       <span className="text-[10px] sm:text-xs text-zinc-400 text-center px-1 leading-tight min-h-[1lh]">
         {hint}
       </span>
@@ -132,7 +133,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-8">
+    <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-3 sm:mb-5">
       {challenge('bluff', bluff, onCallBluff, Zap, 'Bluff Call', {
         icon: 'text-neo-cyan',
         armed: 'border-neo-cyan bg-neo-cyan/10 hover:bg-neo-cyan/15 hover:border-neo-cyan',

@@ -13,7 +13,7 @@ export const GameKeyboard: React.FC<GameKeyboardProps> = ({ onKeyPress, disabled
   ];
 
   return (
-    <div className="w-full flex flex-col gap-1.5 sm:gap-2 max-w-2xl mx-auto">
+    <div className="w-full flex flex-col gap-1.5 sm:gap-2 max-w-2xl mx-auto" aria-label="Letters">
       {rows.map((row, rowIdx) => (
         <div key={rowIdx} className={`flex justify-center gap-1 sm:gap-2 ${
           rowIdx === 1 ? 'px-2 sm:px-6' : 
@@ -23,10 +23,12 @@ export const GameKeyboard: React.FC<GameKeyboardProps> = ({ onKeyPress, disabled
             <button 
               key={key} 
               disabled={disabled}
-              className={`h-12 sm:h-16 md:h-20 flex-1 max-w-[44px] sm:max-w-[64px] font-bold text-lg md:text-2xl rounded-md sm:rounded-xl shadow-sm border border-white/5 select-none transition-[transform,background-color,color] duration-150 ease-out
+              className={`h-12 sm:h-14 md:h-16 flex-1 max-w-[44px] sm:max-w-[60px] font-bold text-lg md:text-2xl rounded-lg sm:rounded-xl border select-none
+                transition-[transform,background-color,border-color,color,box-shadow] duration-100 ease-out
+                focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neo-cyan/35
                 ${disabled
-                  ? 'bg-neo-surface/60 text-zinc-500 cursor-not-allowed'
-                  : 'bg-neo-surface text-white hover:bg-neo-purple active:scale-[0.95] cursor-pointer'
+                  ? 'bg-neo-surface/50 border-white/5 text-zinc-600 cursor-not-allowed'
+                  : 'bg-neo-surface border-white/10 text-white shadow-[0_3px_0_0_rgba(0,0,0,0.45)] hover:border-neo-cyan/60 hover:text-neo-cyan active:translate-y-[2px] active:shadow-[0_1px_0_0_rgba(0,0,0,0.45)] cursor-pointer'
                 }`}
               onClick={() => onKeyPress(key)}
             >
