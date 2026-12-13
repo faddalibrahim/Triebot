@@ -37,6 +37,8 @@ class Trie {
     }
     
     insert(word: string){
+        if (word.length === 0) return
+        
         let curr = this.root
         const lowerWord = word.toLowerCase()
         

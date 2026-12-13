@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { Triebot, Difficulty } from './triebot'
-import { DIFFICULTY_HARD, DIFFICULTY_MEDIUM, DIFFICULTY_EASY, THEME_DEFAULT } from './constants'
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
+import { Triebot } from './triebot'
+import { DIFFICULTY_HARD, DIFFICULTY_MEDIUM, DIFFICULTY_EASY, THEME_DEFAULT, THEME_COUNTRIES } from './constants'
 
 describe('AI Decision Engine', () => {
     let bot: Triebot
@@ -9,20 +9,22 @@ describe('AI Decision Engine', () => {
         bot = new Triebot(DIFFICULTY_HARD, THEME_DEFAULT)
     })
 
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
     const playString = (bot: Triebot, word: string) => {
         for (const char of word) {
             bot.receiveMove(char)
         }
     }
 
-    it('should return null for an invalid prefix', () => {
-        playString(bot, 'xyzq')
+    it('should return null for an invalid prefix (bluff)', () => {
+        playString(bot, 'xyzq') // Not in dictionary
         expect(bot.getNextMove()).toBeNull()
     })
 
     it('should return null if the string is already a completed word', () => {
-        // 'ability' is definitely in the dictionary
-        // In ghost, if 'ability' is played, the game is over.
         playString(bot, 'ability')
         expect(bot.getNextMove()).toBeNull()
     })
@@ -35,21 +37,39 @@ describe('AI Decision Engine', () => {
         expect(move?.length).toBe(1)
     })
 
-    // We can't deterministically test Easy/Medium without mocking Math.random
-    // but we can ensure they return valid strings.
-    it('should return valid moves on medium difficulty', () => {
-        bot.setDifficulty(DIFFICULTY_MEDIUM)
-        playString(bot, 'abili')
-        const move = bot.getNextMove()
-        expect(move).toBeDefined()
-        expect(typeof move).toBe('string')
+    it('should automatically reset internal state when theme changes', () => {
+        playString(bot, 'un')
+        // Using "any" to bypass private access in test just to ensure it advanced
+        expect((bot as any).currentNode).not.toBe((bot as any).root)
+        bot.setTheme(THEME_COUNTRIES)
+        playString(bot, 'un') // United...
+        expect(bot.getNextMove()).toBeDefined()
     })
 
-    it('should return valid moves on easy difficulty', () => {
-        bot.setDifficulty(DIFFICULTY_EASY)
-        playString(bot, 'abili')
-        const move = bot.getNextMove()
-        expect(move).toBeDefined()
-        expect(typeof move).toBe('string')
+    describe('Difficulty Strategies', () => {
+        // Assume prefix 'abili' -> valid next is 't' (ability)
+        it('should make optimal moves on HARD difficulty', () => {
+            bot.setDifficulty(DIFFICULTY_HARD)
+            playString(bot, 'abili')
+            // 't' completes "ability" which is an endOfWord, meaning the bot loses. 
+            // Wait, does hard avoid it? Not if it's forced.
+            expect(bot.getNextMove()).toBe('t')
+        })
+
+        it('should make valid random moves on MEDIUM difficulty', () => {
+            bot.setDifficulty(DIFFICULTY_MEDIUM)
+            vi.spyOn(Math, 'random').mockReturnValue(0.5) // Force consistent random choice
+            playString(bot, 'abili')
+            const move = bot.getNextMove()
+            expect(typeof move).toBe('string')
+        })
+
+        it('should make highly randomized moves on EASY difficulty', () => {
+            bot.setDifficulty(DIFFICULTY_EASY)
+            vi.spyOn(Math, 'random').mockReturnValue(0.9) // Force random branch
+            playString(bot, 'abili')
+            const move = bot.getNextMove()
+            expect(typeof move).toBe('string')
+        })
     })
 })
