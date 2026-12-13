@@ -248,7 +248,6 @@ export default function PlayPage() {
         <ActionControls
           bluff={challenges.bluff}
           word={challenges.word}
-          fragmentLength={moves.length}
           forfeitEnabled={canForfeit({ roundOver })}
           onCallBluff={() => handleBluffCall()}
           onCallWord={() => handleWordCall()}

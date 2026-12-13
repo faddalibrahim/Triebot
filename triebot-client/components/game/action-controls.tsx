@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Zap, Target, BookOpen, X, type LucideIcon } from 'lucide-react';
 import {
   Drawer,
@@ -22,15 +22,9 @@ import { RulesContent } from './rules-content';
 import { cn } from '@/lib/utils';
 import type { ChallengeState } from '@/lib/play-input';
 
-const ARM_TIMEOUT_MS = 3000;
-
-type ChallengeKind = 'bluff' | 'word';
-
 interface ActionControlsProps {
   bluff: ChallengeState;
   word: ChallengeState;
-  /** Letters on the board; a challenge armed for one fragment never fires on another. */
-  fragmentLength: number;
   forfeitEnabled: boolean;
   onCallBluff: () => void;
   onCallWord: () => void;
@@ -76,72 +70,28 @@ function TileContent({ icon: Icon, iconClass, label, hint, enabled }: TileConten
 export const ActionControls: React.FC<ActionControlsProps> = ({
   bluff,
   word,
-  fragmentLength,
   forfeitEnabled,
   onCallBluff,
   onCallWord,
   onForfeit,
 }) => {
-  // A challenge costs the round if wrong, so it takes two taps: arm, then confirm.
-  const [armed, setArmed] = useState<{ kind: ChallengeKind; length: number } | null>(null);
-
-  useEffect(() => {
-    if (!armed) return;
-    const t = setTimeout(() => setArmed(null), ARM_TIMEOUT_MS);
-    return () => clearTimeout(t);
-  }, [armed]);
-
-  const isArmed = (kind: ChallengeKind, state: ChallengeState) =>
-    state.enabled && armed?.kind === kind && armed.length === fragmentLength;
-
-  const press = (kind: ChallengeKind, state: ChallengeState, fire: () => void) => {
-    if (!state.enabled) return;
-    if (isArmed(kind, state)) {
-      setArmed(null);
-      fire();
-    } else {
-      setArmed({ kind, length: fragmentLength });
-    }
-  };
-
-  const challenge = (
-    kind: ChallengeKind,
-    state: ChallengeState,
-    fire: () => void,
-    icon: LucideIcon,
-    label: string,
-    accent: { icon: string; armed: string }
-  ) => {
-    const on = isArmed(kind, state);
-    return (
-      <button
-        type="button"
-        aria-disabled={!state.enabled}
-        aria-pressed={on}
-        onClick={() => press(kind, state, fire)}
-        className={cn(tileBase, state.enabled ? tileEnabled : tileDisabled, on && accent.armed)}
-      >
-        <TileContent
-          icon={icon}
-          iconClass={accent.icon}
-          label={on ? 'Tap to call' : label}
-          hint={on ? 'Wrong call loses the round' : state.hint}
-          enabled={state.enabled}
-        />
-      </button>
-    );
-  };
+  // One tap calls it. The buttons are disabled whenever a call can't make sense,
+  // so a call is always a deliberate choice.
+  const challenge = (state: ChallengeState, fire: () => void, icon: LucideIcon, label: string, iconClass: string) => (
+    <button
+      type="button"
+      aria-disabled={!state.enabled}
+      onClick={() => state.enabled && fire()}
+      className={cn(tileBase, state.enabled ? tileEnabled : tileDisabled)}
+    >
+      <TileContent icon={icon} iconClass={iconClass} label={label} hint={state.hint} enabled={state.enabled} />
+    </button>
+  );
 
   return (
     <div className="grid grid-cols-4 gap-2 sm:gap-3 mb-3 sm:mb-5">
-      {challenge('bluff', bluff, onCallBluff, Zap, 'Bluff Call', {
-        icon: 'text-neo-cyan',
-        armed: 'border-neo-cyan bg-neo-cyan/10 hover:bg-neo-cyan/15 hover:border-neo-cyan',
-      })}
-      {challenge('word', word, onCallWord, Target, 'Word Call', {
-        icon: 'text-neo-pink',
-        armed: 'border-neo-pink bg-neo-pink/10 hover:bg-neo-pink/15 hover:border-neo-pink',
-      })}
+      {challenge(bluff, onCallBluff, Zap, 'Bluff Call', 'text-neo-cyan')}
+      {challenge(word, onCallWord, Target, 'Word Call', 'text-neo-pink')}
 
       {/* Rules Drawer */}
       <Drawer>
