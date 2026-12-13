@@ -23,7 +23,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Switch } from "@/components/ui/switch"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 
@@ -51,15 +50,10 @@ export default function LobbyPage() {
         
         {/* Header */}
         <div className="flex items-center justify-between">
-          <Link href="/">
-            <Button variant="ghost" className="gap-2 text-zinc-400 hover:text-white transition-colors">
-              <ArrowLeft size={18} /> Back to Home
-            </Button>
+          <Link href="/" className="inline-flex items-center gap-2 h-10 px-3 -ml-3 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+            <ArrowLeft size={18} aria-hidden /> Home
           </Link>
-          <div className="text-right">
-            <h1 className="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neo-cyan to-neo-purple">GAME LOBBY</h1>
-            <p className="text-xs text-zinc-500 uppercase tracking-widest">Precision Word Gaming</p>
-          </div>
+          <h1 className="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neo-cyan to-neo-purple">New match</h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -69,16 +63,18 @@ export default function LobbyPage() {
             <Card className="bg-neo-surface border-white/5 ring-0 overflow-visible">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-white">
-                  <User className="text-neo-cyan w-5 h-5" /> Identity
+                  <User className="text-neo-cyan w-5 h-5" aria-hidden /> You
                 </CardTitle>
-                <CardDescription>How you'll appear in the arena</CardDescription>
+                <CardDescription className="text-zinc-400">Shown on the scoreboard during the match</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Arena Nickname</label>
+                  <label htmlFor="player-name" className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Your name</label>
                   <Input 
-                    placeholder="Enter nickname..." 
-                    className="bg-black/40 border-white/10 h-10 text-white focus:border-neo-cyan/50 transition-all"
+                    id="player-name"
+                    maxLength={20}
+                    placeholder="Your name" 
+                    className="bg-black/40 border-white/10 h-10 text-white focus:border-neo-cyan/50 transition-colors"
                     value={matchConfig.playerName}
                     onChange={(e) => setMatchConfig({ playerName: e.target.value })}
                   />
@@ -91,7 +87,7 @@ export default function LobbyPage() {
                 <Trophy size={80} />
               </div>
               <CardContent className="pt-6">
-                <p className="text-xs text-zinc-400 italic">"In Ghost, every letter counts. Don't be the one to finish the word—but always be ready to call a bluff."</p>
+                <p className="text-xs text-zinc-400 italic">&ldquo;In Ghost, every letter counts. Don&apos;t be the one to finish the word, but always be ready to call a bluff.&rdquo;</p>
               </CardContent>
             </Card>
           </div>
@@ -101,15 +97,15 @@ export default function LobbyPage() {
             <Card className="bg-neo-surface border-white/5 ring-0">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-white">
-                  <Globe className="text-neo-purple w-5 h-5" /> Match Config
+                  <Globe className="text-neo-purple w-5 h-5" aria-hidden /> Match settings
                 </CardTitle>
-                <CardDescription>Define the battlefield parameters</CardDescription>
+                <CardDescription className="text-zinc-400">Defaults are a fair first game</CardDescription>
               </CardHeader>
               <CardContent className="space-y-8">
                 
                 {/* Mode Selector */}
                 <div className="space-y-4">
-                  <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Game Mode</label>
+                  <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Game mode</span>
                     <Tabs 
                       defaultValue={matchConfig.mode} 
                       className="w-full"
@@ -118,16 +114,17 @@ export default function LobbyPage() {
                       <TabsList className="grid w-full grid-cols-2 h-12 bg-black/40 border-white/5 p-1 rounded-xl">
                         <TabsTrigger 
                           value={MODE_TRIEBOT} 
-                          className="rounded-lg data-active:bg-neo-cyan/10 data-active:text-neo-cyan transition-all"
+                          className="rounded-lg data-active:bg-neo-cyan/10 data-active:text-neo-cyan transition-colors"
                         >
                           <Bot className="w-4 h-4 mr-2" /> Vs Triebot
                         </TabsTrigger>
                     <TabsTrigger 
                       value={MODE_MULTIPLAYER} 
                       disabled
-                      className="rounded-lg data-active:bg-neo-purple/10 data-active:text-neo-purple transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="rounded-lg text-zinc-500 data-disabled:opacity-100 data-disabled:cursor-not-allowed gap-2"
                     >
-                      <User className="w-4 h-4 mr-2" /> Vs Friend (Soon)
+                      <User className="w-4 h-4" aria-hidden /> Vs a friend
+                      <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400">Soon</span>
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
@@ -135,13 +132,15 @@ export default function LobbyPage() {
 
               {/* Difficulty Selection */}
               <div className="space-y-4">
-                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider">AI Difficulty Level</label>
+                <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Triebot difficulty</span>
                 <div className="grid grid-cols-3 gap-2">
                   {DIFFICULTY_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
+                      type="button"
+                      aria-pressed={matchConfig.difficulty === opt.id}
                       onClick={() => setMatchConfig({ difficulty: opt.id })}
-                      className={`flex items-center justify-center h-10 rounded-xl border-2 transition-all group ${
+                      className={`flex items-center justify-center h-10 rounded-xl border-2 transition-[color,background-color,border-color,box-shadow] duration-150 group ${
                         matchConfig.difficulty === opt.id 
                           ? opt.id === DIFFICULTY_EASY ? 'border-neo-cyan bg-neo-cyan/10 text-neo-cyan ring-4 ring-neo-cyan/5' :
                             opt.id === DIFFICULTY_MEDIUM ? 'border-neo-purple bg-neo-purple/10 text-neo-purple ring-4 ring-neo-purple/5' :
@@ -155,6 +154,9 @@ export default function LobbyPage() {
                     </button>
                   ))}
                 </div>
+                <p className="text-xs text-zinc-400" aria-live="polite">
+                  {DIFFICULTY_OPTIONS.find((o) => o.id === matchConfig.difficulty)?.description}
+                </p>
               </div>
   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -162,7 +164,7 @@ export default function LobbyPage() {
                     <div className="space-y-4">
                       <div className="flex items-center gap-2 text-zinc-400">
                         <Hash size={16} />
-                        <label className="text-xs font-bold uppercase tracking-wider">Game Rounds</label>
+                        <span className="text-xs font-bold uppercase tracking-wider">Rounds</span>
                       </div>
                       <Select 
                         value={String(matchConfig.rounds)} 
@@ -186,9 +188,9 @@ export default function LobbyPage() {
                       <div className="flex flex-col gap-1.5">
                         <div className="flex items-center gap-2 text-zinc-400">
                           <Clock size={16} />
-                          <label className="text-xs font-bold uppercase tracking-wider">Turn Timer</label>
+                          <span className="text-xs font-bold uppercase tracking-wider">Turn timer</span>
                         </div>
-                        <p className="text-xs text-zinc-500">Seconds allowed per move before time-out</p>
+                        <p className="text-xs text-zinc-400">Run out of time and you lose the round</p>
                       </div>
                       <RadioGroup 
                         className="flex flex-wrap gap-2"
@@ -200,7 +202,7 @@ export default function LobbyPage() {
                           <RadioGroupItem value={String(t)} id={`t-${t}`} className="peer sr-only" />
                           <label 
                             htmlFor={`t-${t}`}
-                            className={`flex flex-col items-center justify-center h-10 rounded-xl border-2 cursor-pointer transition-all text-sm leading-none ${
+                            className={`flex flex-col items-center justify-center h-10 rounded-xl border-2 cursor-pointer transition-[color,background-color,border-color,box-shadow] duration-150 text-sm leading-none ${
                               matchConfig.timeLimit === t 
                                 ? 'border-neo-cyan bg-neo-cyan/10 text-neo-cyan ring-4 ring-neo-cyan/5' 
                                 : 'border-white/5 bg-black/20 text-zinc-500 hover:border-white/20'
@@ -218,15 +220,14 @@ export default function LobbyPage() {
                 <div className="pt-4 border-t border-white/5 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-sm font-bold text-white uppercase tracking-wider">Themed Rounds</h4>
-                      <p className="text-xs text-zinc-500">Add a specific vocabulary constraint</p>
+                      <h4 className="text-sm font-bold text-white uppercase tracking-wider">Word list</h4>
+                      <p className="text-xs text-zinc-400">Which words count during the match</p>
                     </div>
-                    <Switch className="data-checked:bg-neo-cyan" />
                   </div>
                   
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {[
-                      { label: 'Default', value: THEME_DEFAULT, locked: true },
+                      { label: 'Any word', value: THEME_DEFAULT, locked: false },
                       { label: 'Countries', value: THEME_COUNTRIES, locked: false },
                       { label: 'Animals', value: THEME_ANIMALS, locked: true },
                       { label: 'Capitals', value: THEME_CAPITALS, locked: true },
@@ -235,11 +236,13 @@ export default function LobbyPage() {
                       return (
                         <button
                           key={theme.value}
+                          type="button"
+                          aria-pressed={isSelected}
                           disabled={theme.locked}
                           onClick={() => !theme.locked && setMatchConfig({ theme: theme.value })}
-                          className={`relative px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest border transition-all ${
+                          className={`relative px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest border transition-[color,background-color,border-color,box-shadow] duration-150 ${
                             theme.locked
-                              ? 'bg-black/10 border-white/5 text-zinc-600 cursor-not-allowed opacity-50'
+                              ? 'bg-black/10 border-dashed border-white/10 text-zinc-500 cursor-not-allowed'
                               : isSelected
                                 ? 'bg-neo-purple/20 border-neo-purple text-neo-purple'
                                 : 'bg-black/20 border-white/5 text-zinc-500 hover:border-white/10'
@@ -265,9 +268,9 @@ export default function LobbyPage() {
             <div className="flex flex-col sm:flex-row gap-4 pt-2">
               <Button 
                 onClick={handleStartMatch}
-                className="w-full h-[60px] bg-neo-purple text-white font-black text-lg rounded-2xl shadow-[0_0_25px_rgba(124,97,255,0.3)] hover:shadow-[0_0_35px_rgba(124,97,255,0.5)] transition-all transform hover:scale-[1.02] active:scale-[0.98] border-none uppercase tracking-wider"
+                className="w-full h-[60px] bg-neo-purple text-white font-black text-lg rounded-2xl shadow-[0_0_25px_rgba(124,97,255,0.3)] hover:shadow-[0_0_35px_rgba(124,97,255,0.5)] transition-[transform,box-shadow] duration-150 ease-out active:scale-[0.98] border-none uppercase tracking-wider"
               >
-                ENTER THE ARENA
+                Start match
               </Button>
             </div>
           </div>

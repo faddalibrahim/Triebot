@@ -11,18 +11,18 @@ export const Hero: React.FC = () => {
       
 
 
-      <div className="relative z-10 animate-float" style={{ animationDuration: '4s' }}>
+      <div className="relative z-10 motion-safe:animate-float" style={{ animationDuration: '4s' }}>
         <div className="inline-block mb-6 px-5 py-2 rounded-full border border-neo-cyan/40 glass shadow-[0_0_15px_rgba(255,255,255,0.2)]">
           <span className="text-neo-cyan font-mono text-xs md:text-sm uppercase tracking-widest font-bold flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-neo-cyan animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-neo-cyan motion-safe:animate-pulse" />
             Triebot v1.0
           </span>
         </div>
       </div>
       
-      <div className="relative z-10 flex flex-col items-center mb-6 animate-float" style={{ animationDuration: '6s' }}>
+      <div className="relative z-10 flex flex-col items-center mb-6 motion-safe:animate-float" style={{ animationDuration: '6s' }}>
         <div className="mb-4 filter drop-shadow-[0_0_15px_rgba(255,255,255,0.4)] text-white">
-          <Bot size={80} strokeWidth={1.5} />
+          <Bot size={80} strokeWidth={1.5} aria-hidden />
         </div>
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white drop-shadow-2xl">
           Think you can <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-neo-cyan to-neo-purple relative inline-block mt-2">

@@ -124,24 +124,24 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ onForfeit }) => {
             </Avatar>
             <div className="hidden sm:flex flex-col">
               <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest leading-tight group-hover:text-white transition-colors">{matchConfig.playerName}</span>
-              <span className="text-[9px] font-mono text-neo-cyan uppercase opacity-60">Session Host</span>
+              <span className="text-[9px] font-mono text-neo-cyan uppercase opacity-80">Match details</span>
             </div>
           </div>
         } />
         <DialogContent className="sm:max-w-md bg-neo-surface border-white/5 text-white">
           <DialogHeader>
             <DialogTitle className="text-xl font-black italic uppercase tracking-tight flex items-center gap-2">
-              <ShieldCheck className="text-neo-cyan w-5 h-5" /> Session Details
+              <ShieldCheck className="text-neo-cyan w-5 h-5" aria-hidden /> Match details
             </DialogTitle>
             <DialogDescription className="text-zinc-500">
-              Live configuration for this active Triebot session.
+              The settings for this match and the score so far.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6 py-4">
             {/* Players List */}
             <div className="space-y-3">
-              <h4 className="text-[10px] uppercase tracking-[0.2em] font-black text-neo-cyan opacity-80 pl-1">Active Players</h4>
+              <h4 className="text-[10px] uppercase tracking-[0.2em] font-black text-neo-cyan opacity-80 pl-1">Players</h4>
               <div className="space-y-2">
                 {/* Human Player */}
                 <div className="flex items-center justify-between p-3 bg-black/20 rounded-xl border border-white/5">
@@ -151,7 +151,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ onForfeit }) => {
                     </div>
                     <div>
                       <p className="font-bold text-sm leading-none mb-1">{matchConfig.playerName}</p>
-                      <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-tighter">Session Host • You</p>
+                      <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-tighter">You</p>
                     </div>
                   </div>
                   <div className="flex flex-col items-end">
@@ -180,11 +180,11 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ onForfeit }) => {
             {/* Match Rules */}
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Match Length</span>
+                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Rounds</span>
                 <span className="font-mono text-sm text-white font-black">{totalRounds} Rounds</span>
               </div>
               <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Bot Level</span>
+                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Difficulty</span>
                 <span className={cn(
                   "font-mono text-sm font-black italic uppercase",
                   matchConfig.difficulty === DIFFICULTY_EASY ? 'text-neo-cyan' :
@@ -194,13 +194,13 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ onForfeit }) => {
                 </span>
               </div>
               <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Turn Limit</span>
+                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Turn timer</span>
                 <span className="font-mono text-sm text-neo-pink font-black flex items-center gap-1.5">
                   <Timer size={14} /> {matchConfig.timeLimit}s
                 </span>
               </div>
               <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Current Focus</span>
+                <span className="text-[9px] uppercase tracking-widest text-zinc-500 font-bold block mb-1">Now playing</span>
                 <span className="font-mono text-sm text-white font-black italic uppercase">Round {round}</span>
               </div>
             </div>
@@ -209,7 +209,7 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ onForfeit }) => {
           <DialogFooter className="sm:justify-start border-none pt-2">
             <DialogClose render={
               <Button variant="ghost" className="w-full text-zinc-500 hover:text-white hover:bg-white/5 font-bold uppercase tracking-widest text-xs h-12">
-                Close Manifest
+                Close
               </Button>
             } />
           </DialogFooter>
