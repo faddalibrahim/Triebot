@@ -18,6 +18,21 @@ describe('filterGhostWords', () => {
     expect(out).toEqual(expect.arrayContaining(['glass', 'bonus', 'basis']));
   });
 
+  it('drops plurals of words ending in i or u, and -ves plurals', () => {
+    const out = run(['aalii', 'aaliis', 'emu', 'emus', 'wolf', 'wolves', 'knife', 'knives', 'olive', 'olives']);
+    expect(out).toEqual(['aalii', 'knife', 'olive', 'wolf']);
+  });
+
+  it('keeps words ending in -is, -us or -ves that are not plurals', () => {
+    const out = run(['basis', 'bonus', 'virus', 'chorus', 'mauve', 'mauves', 'nerve', 'nerves']);
+    expect(out).toEqual(['basis', 'bonus', 'chorus', 'mauve', 'nerve', 'virus']);
+  });
+
+  it('keeps singulars that only look like plurals of another word', () => {
+    const out = run(['genu', 'genus', 'necropoli', 'necropolis', 'cerci', 'cercis']);
+    expect(out).toEqual(expect.arrayContaining(['genus', 'necropolis', 'cercis']));
+  });
+
   it('drops -ing and -ed verb forms when the base verb is in the list', () => {
     const out = run(['walk', 'walking', 'walked', 'make', 'making', 'stop', 'stopped', 'stopping', 'race', 'raced']);
     expect(out).toEqual(['make', 'race', 'stop', 'walk']);

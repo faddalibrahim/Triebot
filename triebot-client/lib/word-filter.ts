@@ -11,6 +11,9 @@ const SAFE_WORDS = new Set([
   'bleed', 'speed', 'weed', 'reed', 'steed', 'deed', 'creed', 'greed', 'breed', 'shed', 'sled', 'united',
 ]);
 
+// Singular words whose stem happens to be another word (genu, necropoli, cerci).
+const NOT_PLURALS = new Set(['genus', 'necropolis', 'cercis']);
+
 const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
 
 /** stopp -> stop, runn -> run: undo the doubled consonant before -ing / -ed. */
@@ -22,8 +25,11 @@ function undoubled(stem: string): string | null {
 }
 
 function isPlural(word: string, all: Set<string>): boolean {
-  if (!word.endsWith('s') || /(ss|us|is)$/.test(word)) return false;
+  // -ss words (glass, pass) are never plurals; for the rest, a plural needs its singular in the list,
+  // so basis and bonus stay while aaliis (aalii) and emus (emu) go.
+  if (!word.endsWith('s') || word.endsWith('ss') || NOT_PLURALS.has(word)) return false;
   if (all.has(word.slice(0, -1))) return true; // apples -> apple
+  if (word.endsWith('ves') && (all.has(word.slice(0, -3) + 'f') || all.has(word.slice(0, -3) + 'fe'))) return true; // wolves, knives
   if (word.endsWith('es') && all.has(word.slice(0, -2))) return true; // boxes -> box
   if (word.endsWith('ies') && all.has(word.slice(0, -3) + 'y')) return true; // cities -> city
   return false;
