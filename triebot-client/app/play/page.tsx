@@ -240,9 +240,12 @@ export default function PlayPage() {
       
       <GameHeader onForfeit={handleForfeit} />
 
-      <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-4 sm:p-6 w-full max-w-5xl mx-auto relative z-10">
-        <TurnIndicator />
-        <WordFragment />
+      <main className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center p-4 sm:p-6 w-full max-w-5xl mx-auto relative z-10">
+        {/* Auto margins centre the word but, unlike justify-center, never push overflow off the top. */}
+        <div className="my-auto w-full flex flex-col items-center">
+          <TurnIndicator />
+          <WordFragment />
+        </div>
       </main>
 
       <footer className="w-full max-w-4xl flex-none mx-auto px-4 sm:px-6 py-4 pb-6 sm:pb-8 relative z-10">

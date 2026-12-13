@@ -9,7 +9,15 @@ export interface Move {
   owner: typeof OWNER_PLAYER | typeof OWNER_BOT;
 }
 
-const tile = "w-12 h-16 md:w-16 md:h-20 rounded-lg flex items-center justify-center";
+const tileBig = "w-12 h-16 md:w-16 md:h-20 text-3xl md:text-5xl";
+const tileCompact = "w-10 h-14 md:w-14 md:h-[4.5rem] text-2xl md:text-4xl";
+const tileTiny = "w-8 h-11 md:w-12 md:h-16 text-xl md:text-3xl";
+
+function tileSize(letters: number) {
+  if (letters > 12) return tileTiny;
+  if (letters > 8) return tileCompact;
+  return tileBig;
+}
 
 export const WordFragment: React.FC = () => {
   const moves = useGameStore((s) => s.moves);
@@ -17,6 +25,8 @@ export const WordFragment: React.FC = () => {
   const roundOver = useGameStore((s) => !!s.roundResult?.show);
 
   const word = moves.map((m) => m.letter).join('');
+  // Long words get smaller tiles so they still fit a short phone screen.
+  const tile = cn("rounded-lg flex items-center justify-center", tileSize(moves.length));
   const label = word
     ? `Word so far: ${moves.map((m) => `${m.letter.toUpperCase()}${m.owner === OWNER_BOT ? ' (Triebot)' : ' (you)'}`).join(', ')}`
     : 'No letters yet';
@@ -32,7 +42,7 @@ export const WordFragment: React.FC = () => {
               aria-hidden
               className={cn(
                 tile,
-                "relative bg-neo-surface border text-3xl md:text-5xl font-black uppercase shadow-lg animate-enter-letter",
+                "relative bg-neo-surface border font-black uppercase shadow-lg animate-enter-letter",
                 isBot ? "text-bot-move border-neo-purple/25" : "text-player-move border-neo-cyan/25"
               )}
             >
@@ -40,9 +50,9 @@ export const WordFragment: React.FC = () => {
               {/* A second cue besides colour: Triebot's letters carry its badge. */}
               {isBot && (
                 <Bot
-                  size={12}
+                  size={10}
                   strokeWidth={2.5}
-                  className="absolute top-1 right-1 md:top-1.5 md:right-1.5 text-neo-purple/70"
+                  className="absolute top-0.5 right-0.5 md:top-1.5 md:right-1.5 text-neo-purple/70"
                 />
               )}
             </li>

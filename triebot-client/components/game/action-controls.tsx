@@ -168,7 +168,7 @@ export const ActionControls: React.FC<ActionControlsProps> = ({
           <DialogHeader>
             <DialogTitle className="text-xl font-bold italic uppercase tracking-tight">Leave this match?</DialogTitle>
             <DialogDescription className="text-zinc-400 font-medium">
-              The match ends here and counts as a loss.
+              The match ends here and you go back to the lobby.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex gap-2 sm:justify-end border-none bg-transparent pt-4">
