@@ -99,7 +99,24 @@ export function ogCard(): ReactElement {
       'div',
       { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
       wordmark(64),
-      h('div', { style: { display: 'flex', fontSize: 26, fontWeight: 500, color: BRAND.muted } }, 'triebot.faddal.dev'),
+      // Call to action: where to play, as a button-like pill.
+      h(
+        'div',
+        {
+          style: {
+            display: 'flex',
+            alignItems: 'center',
+            padding: '16px 28px',
+            borderRadius: 18,
+            background: BRAND.purple,
+            boxShadow: '0 6px 0 0 rgba(0,0,0,0.4)',
+            fontSize: 28,
+            fontWeight: 700,
+            color: 'white',
+          },
+        },
+        'Play free at triebot.faddal.dev  →',
+      ),
     ),
     h(
       'div',

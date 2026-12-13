@@ -18,11 +18,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://triebot.faddal.dev"),
-  title: { default: "Triebot", template: "%s · Triebot" },
-  description: "The word game Ghost, against a bot that almost never loses.",
+  title: { default: "Triebot: Don’t Finish the Word | Play Ghost Against a Bot", template: "%s · Triebot" },
+  description: "Play Ghost, the classic word game, against Triebot. Take turns adding letters, call bluffs, and don’t finish the word. Free, in your browser, no sign-up.",
   openGraph: {
-    title: "Triebot: Don’t finish the word",
-    description: "The word game Ghost, against a bot that almost never loses.",
+    title: "Triebot: Don’t Finish the Word | Play Ghost Against a Bot",
+    description: "Take turns adding letters and don’t be the one to finish a word. Play Ghost against a bot that almost never loses.",
     url: "https://triebot.faddal.dev",
     siteName: "Triebot",
     locale: "en_US",
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Triebot: Don’t finish the word",
-    description: "The word game Ghost, against a bot that almost never loses.",
+    title: "Triebot: Don’t Finish the Word | Play Ghost Against a Bot",
+    description: "Take turns adding letters and don’t be the one to finish a word. Play Ghost against a bot that almost never loses.",
   },
 };
 
