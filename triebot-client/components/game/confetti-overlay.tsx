@@ -28,7 +28,7 @@ export const ConfettiOverlay: React.FC<ConfettiOverlayProps> = ({ trigger, onCom
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center">
+    <div className="fixed inset-0 z-[55] pointer-events-none flex items-center justify-center">
       <Lottie 
         animationData={confettiData} 
         loop={false}
