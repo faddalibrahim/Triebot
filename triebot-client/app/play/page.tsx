@@ -15,9 +15,9 @@ import { challengeAvailability, canForfeit } from '@/lib/play-input';
 import { isMatchDecided } from '@/lib/match-summary';
 import { ConfettiOverlay } from '@/components/game/confetti-overlay';
 import { useGameStore } from '@/store/use-game-store';
-import { buildGameTrie, GameTheme } from '@/lib/trie';
+import { buildGameTrie, buildCommonTrie, GameTheme } from '@/lib/trie';
 import { Triebot, Difficulty } from '@/lib/triebot';
-import { PLAYING, ENDED, OWNER_PLAYER, OWNER_BOT, CHALLENGE_TIMEOUT, CHALLENGE_WORD, CHALLENGE_BLUFF } from '@/lib/constants';
+import { PLAYING, ENDED, THEME_DEFAULT, OWNER_PLAYER, OWNER_BOT, CHALLENGE_TIMEOUT, CHALLENGE_WORD, CHALLENGE_BLUFF } from '@/lib/constants';
 
 export default function PlayPage() {
   const router = useRouter();
@@ -106,7 +106,9 @@ export default function PlayPage() {
     const winner = initiatorWins ? initiator : (initiator === OWNER_PLAYER ? OWNER_BOT : OWNER_PLAYER);
     
     // Find the word the Triebot was pursuing if it wasn't bluffing!
-    const solution = isValidPrefix ? trie.getRandomWordWithPrefix(currentWord) || undefined : undefined;
+    // Name an everyday word when one fits, so the explanation is a word the player knows.
+    const commonSolution = matchConfig.theme === THEME_DEFAULT ? buildCommonTrie().getRandomWordWithPrefix(currentWord) : null;
+    const solution = isValidPrefix ? commonSolution || trie.getRandomWordWithPrefix(currentWord) || undefined : undefined;
     
     if (winner === OWNER_PLAYER) {
       playSuccessSound();

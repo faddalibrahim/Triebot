@@ -94,6 +94,15 @@ node tools/build-full-dictionary.mjs enable1.txt blocklist-en.txt
 
 Then update `DICTIONARY_WORD_COUNT` in `lib/constants.ts` (a test checks it).
 
+On Easy and Medium, Triebot aims for everyday words from `data/common-words.json` (about 4.8k words, all inside
+the dictionary) and never finishes an obscure word when it has another option. Hard plays the full list. Every call
+is still judged against the full dictionary. To rebuild the common list after a dictionary change:
+
+```bash
+git show b8be44e:triebot-client/data/dictionary.json > common-source.json
+node tools/build-common-words.mjs common-source.json
+```
+
 ### Tech Stack
 
 #### Frontend

@@ -26,9 +26,9 @@ type Difficulty = typeof DIFFICULTY_EASY | typeof DIFFICULTY_MEDIUM | typeof DIF
 // Descriptions match lib/triebot.ts: Easy often picks losing letters, Medium plays a
 // winning letter about 60% of the time, Hard always does when one exists.
 const DIFFICULTIES: { id: Difficulty; label: string; level: number; description: string }[] = [
-  { id: DIFFICULTY_EASY, label: "Easy", level: 1, description: "Often walks into losing letters. Good for learning the game." },
-  { id: DIFFICULTY_MEDIUM, label: "Medium", level: 2, description: "Plays the winning letter more often than not." },
-  { id: DIFFICULTY_HARD, label: "Hard", level: 3, description: "Always plays a winning letter when one exists." },
+  { id: DIFFICULTY_EASY, label: "Easy", level: 1, description: "Sticks to everyday words and often walks into losing letters. Good for learning." },
+  { id: DIFFICULTY_MEDIUM, label: "Medium", level: 2, description: "Sticks to everyday words and plays the winning letter more often than not." },
+  { id: DIFFICULTY_HARD, label: "Hard", level: 3, description: "Uses every word it knows, rare ones too, and always plays a winning letter when one exists." },
 ]
 
 const ROUNDS = [1, 3, 5, 7, 9]
